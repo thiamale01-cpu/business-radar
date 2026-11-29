@@ -430,7 +430,14 @@
 
   screens.parametres = () => {
     const st = Store.settings(); const logs = Store.logs(); const pg = Store.persistGranted(); const last = Store.lastExport();
-    return `<div class="card"><h3>Mes moyens disponibles</h3><form id="profForm">
+    const C = window.Cloud; const u = C && C.user && C.user();
+    const syncTag = { 'synchronisé': ['Synchronisé', 'g'], 'en attente': ['En attente d’envoi', 'o'], 'hors ligne': ['Hors ligne (cache)', 'o'] }[C && C.syncState ? C.syncState() : ''] || ['—', ''];
+    return `${u ? `<div class="card"><h3>Mon compte</h3>
+        <div class="switch"><span>Connecté</span><span class="small">${esc(u.email)}</span></div>
+        <div class="switch"><span>Synchronisation cloud</span>${tag(syncTag[0], syncTag[1])}</div>
+        <button class="btn sec" id="btnLogout" style="margin-top:10px">Se déconnecter</button>
+        <p class="hint">Vos projets, favoris et réglages sont enregistrés dans votre espace privé Firebase et sur cet appareil.</p></div>` : ''}
+      <div class="card"><h3>Mes moyens disponibles</h3><form id="profForm">
         <label>Budget maximum par projet (FCFA)</label><input name="budgetMax" type="number" inputmode="numeric" value="${st.budgetMax}">
         <div class="sim-grid"><div><label>Test mini (FCFA)</label><input name="testMin" type="number" inputmode="numeric" value="${st.testMin}"></div><div><label>Test maxi (FCFA)</label><input name="testMax" type="number" inputmode="numeric" value="${st.testMax}"></div></div>
         <p class="hint">Zones : Sénégal en priorité, Afrique de l'Ouest, Afrique centrale, international accessible depuis le Sénégal. Activité en parallèle d'un CDI.</p>
@@ -447,17 +454,20 @@
         <button class="btn sec" id="btnCopyExport">📋 Copier la sauvegarde (texte)</button>
         <label class="btn sec" style="margin:0">⇧ Importer une sauvegarde<input type="file" accept="application/json,.json" id="fileImport" hidden></label>
         <button class="btn sec" id="btnReset" style="color:var(--orange)">Effacer toutes mes données</button></div>
-        <p class="hint">${Store.isPersistent() ? 'Données sur cet appareil. Synchronisation sécurisée dans le cloud en phase 3.' : '⚠️ Stockage indisponible : vos données seront perdues à la fermeture.'}</p></div>
+        <p class="hint">${Store.isCloud() ? 'Copie sur cet appareil + copie privée dans le cloud. L’export reste utile comme sauvegarde personnelle.' : Store.isPersistent() ? 'Données sur cet appareil uniquement.' : '⚠️ Stockage indisponible : vos données seront perdues à la fermeture.'}</p></div>
       <div class="card"><div class="row between"><h3 style="margin:0">Journal des erreurs</h3>${logs.length ? '<button class="btn sec sm" id="btnClearLogs">Vider</button>' : ''}</div>
         ${logs.length ? logs.slice(0, 30).map((l) => `<div class="log"><span class="lv ${l.level}">${l.level === 'error' ? 'ERREUR' : 'INFO'}</span> ${esc(new Date(l.date).toLocaleString('fr-FR', { timeZone: CFG.timezone }))}<br>${esc(l.message)}</div>`).join('') : '<p class="muted small" style="margin-top:6px">Aucune entrée.</p>'}</div>
-      <div class="card"><h3>À propos</h3><p class="small" style="margin:0">Business Radar ${esc(CFG.version)} · Mode ${CFG.mode === 'local' ? 'local (sans compte)' : esc(CFG.mode)}<br>Règle : aucune idée générée par l’IA n’est présentée comme vérifiée.</p></div>`;
+      <div class="card"><h3>À propos</h3><p class="small" style="margin:0">Business Radar ${esc(CFG.version)} · Mode ${Store.isCloud() ? 'cloud privé (Firebase)' : 'local'}<br>Règle : aucune idée générée par l’IA n’est présentée comme vérifiée.</p></div>`;
   };
 
   const TITLES = { accueil: 'Accueil', opportunites: 'Opportunités', opportunite: "Fiche de l'opportunité", marche: 'Analyse du marché', finance: 'Analyse financière', simulateur: 'Simulateur · business plan', risques: 'Matrice des risques', plan: 'Plan de lancement', projets: 'Mes projets', favoris: 'Mes favoris', historique: 'Historique des rapports', parametres: 'Paramètres', plus: 'Plus', tendances: 'Tendances', sources: 'Sources', notifications: 'Notifications' };
   const TAB_OF = { opportunite: 'opportunites' };
 
   /* ---------- Routeur ---------- */
+  const needLogin = () => window.Cloud && !window.Cloud.error && !window.Cloud.user();
   function route() {
+    if (needLogin()) { showLogin(); return; }
+    document.body.classList.remove('auth');
     const parts = (location.hash.replace(/^#\/?/, '') || 'accueil').split('/').map(decodeURIComponent);
     const name = screens[parts[0]] ? parts[0] : 'accueil';
     try { view.innerHTML = screens[name](parts[1], parts[2]); }
@@ -517,7 +527,9 @@
     if (t.id === 'btnCopyExport') { if (await copy(JSON.stringify(Store.exportAll()), 'Sauvegarde copiée : collez-la dans une note ou un e-mail')) { Store.markExport(); route(); } return; }
     if (ds.exportreport) { const r = DATA.reports.find((x) => x.id === ds.exportreport); download(r, 'rapport-' + r.id + '.json'); return; }
     if (ds.copyreport) { const r = DATA.reports.find((x) => x.id === ds.copyreport); copy(JSON.stringify(r, null, 2), 'Rapport copié'); return; }
-    if (t.id === 'btnReset') { if (await ask('Effacer définitivement favoris, projets et journal sur cet appareil ?', 'Effacer')) { Store.reset(); toast('Données effacées'); route(); } return; }
+    if (t.id === 'btnReset') { if (await ask(Store.isCloud() ? 'Effacer définitivement favoris, projets et réglages, sur cet appareil ET dans le cloud ?' : 'Effacer définitivement favoris, projets et journal sur cet appareil ?', 'Effacer')) { try { await Store.reset(); toast('Données effacées'); } catch (err) { toast('Effacement cloud impossible : ' + err.message, true); } route(); } return; }
+    if (t.id === 'btnLogout') { if (await ask('Se déconnecter ? Les données de cet appareil seront effacées ; elles restent dans votre espace cloud.', 'Se déconnecter')) { await window.Cloud.signOut(); } return; }
+    if (t.id === 'btnForgot') { const em = (document.querySelector('#loginForm [name=email]') || {}).value || ''; const box = document.getElementById('loginErr'); if (!em) { box.textContent = 'Saisissez d’abord votre e-mail ci-dessus.'; return; } const err = await window.Cloud.resetPassword(em); box.textContent = err || 'Si ce compte existe, un e-mail de réinitialisation a été envoyé.'; box.className = err ? 'err-msg' : 'ok-msg'; return; }
     if (t.id === 'btnClearLogs') { Store.clearLogs(); route(); }
   });
 
@@ -539,13 +551,20 @@
     if (t.id === 'fileImport' && t.files[0]) {
       const f = t.files[0];
       if (f.size > 2 * 1024 * 1024) { toast('Fichier trop volumineux', true); return; }
-      f.text().then((txt) => { Store.importAll(JSON.parse(txt)); toast('Sauvegarde importée'); route(); })
+      f.text().then(async (txt) => { await Store.importAll(JSON.parse(txt)); toast('Sauvegarde importée'); route(); })
         .catch((err) => { Store.log('error', 'Import : ' + err.message); toast('Import impossible : ' + err.message, true); });
     }
   });
 
-  document.addEventListener('submit', (e) => {
+  document.addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (e.target.id === 'loginForm') {
+      const f = e.target, btn = f.querySelector('button[type=submit]'), box = document.getElementById('loginErr');
+      btn.disabled = true; btn.textContent = 'Connexion…'; box.textContent = '';
+      const err = await window.Cloud.signIn(f.email.value, f.password.value);
+      if (err) { box.className = 'err-msg'; box.textContent = err; btn.disabled = false; btn.textContent = 'Se connecter'; }
+      return;
+    }
     const fd = Object.fromEntries(new FormData(e.target).entries());
     if (e.target.id === 'projForm') {
       try { fd.id = fd.pid; delete fd.pid; Store.saveProjet(fd); editing = null; toast('Projet enregistré'); route(); }
@@ -557,11 +576,52 @@
     }
   });
 
-  window.addEventListener('hashchange', route);
   window.addEventListener('error', (e) => Store.log('error', 'Erreur : ' + (e.message || 'inconnue')));
 
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     navigator.serviceWorker.register('sw.js').catch((e) => Store.log('error', 'Service worker : ' + e.message));
   }
-  route();
+
+  /* ---------- Écran de connexion (authentification obligatoire) ---------- */
+  function showLogin() {
+    document.body.classList.add('auth');
+    document.getElementById('pageTitle').textContent = 'Connexion';
+    document.getElementById('btnBack').hidden = true;
+    if (document.getElementById('loginForm')) return;
+    view.innerHTML = `<div class="login">
+      <svg viewBox="0 0 32 32" class="login-logo" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="none" stroke="#0B1F3A" stroke-width="1.6"/><circle cx="16" cy="16" r="8" fill="none" stroke="#0B1F3A" stroke-width="1.6" opacity=".6"/><line x1="16" y1="16" x2="25" y2="7" stroke="#2E9E6B" stroke-width="2.2" stroke-linecap="round"/><circle cx="21" cy="12" r="1.8" fill="#2E9E6B"/><circle cx="10" cy="20" r="1.8" fill="#E8892B"/></svg>
+      <h2>Accès privé</h2><p class="muted small">Connectez-vous avec le compte autorisé.</p>
+      <form id="loginForm" class="card" novalidate>
+        <label for="lg_email" style="margin-top:0">E-mail</label><input id="lg_email" name="email" type="email" autocomplete="username" inputmode="email" autocapitalize="off" required>
+        <label for="lg_pwd">Mot de passe</label><input id="lg_pwd" name="password" type="password" autocomplete="current-password" required>
+        <div id="loginErr" class="err-msg" role="alert"></div>
+        <button class="btn" type="submit" style="margin-top:12px">Se connecter</button>
+        <button class="btn sec" type="button" id="btnForgot" style="margin-top:8px">Mot de passe oublié ?</button>
+      </form>
+      <p class="hint" style="text-align:center">Aucune inscription possible : seul le compte du propriétaire est autorisé.</p></div>`;
+  }
+
+  let started = false;
+  function boot() {
+    const C = window.Cloud;
+    if (!C) { window.addEventListener('hashchange', route); route(); return; }          // pas de configuration : mode local
+    if (C.error) {
+      Store.log('error', C.error);
+      view.innerHTML = '<div class="card warn"><b>Connexion impossible.</b><p class="small" style="margin:6px 0 0">' + esc(C.error) + ' Vérifiez votre connexion Internet puis rouvrez l’application.</p></div>';
+      return;
+    }
+    view.innerHTML = '<div class="empty">Connexion…</div>';
+    C.onRemoteChange(() => {
+      const a = document.activeElement;
+      if (needLogin() || editing || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) return;
+      route();
+    });
+    C.onAuth((user, err) => {
+      if (!user) { showLogin(); return; }
+      if (err) toast('Données cloud : ' + err, true);
+      if (!started) { started = true; window.addEventListener('hashchange', route); }
+      route();
+    });
+  }
+  boot();
 })();

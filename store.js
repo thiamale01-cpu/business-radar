@@ -1,10 +1,11 @@
 /* =====================================================================
-   BUSINESS RADAR – Stockage local (phase 1)
-   Les données restent sur ce téléphone (localStorage).
-   En phase 3, elles seront synchronisées dans Firestore (accès privé).
+   BUSINESS RADAR – Stockage (phase 3)
+   • Copie locale sur l'appareil (localStorage) : démarrage rapide, hors ligne.
+   • Synchronisation dans Firestore (cloud.js) quand l'utilisateur est connecté :
+     profil (favoris, réglages) + projets. Le journal reste local.
    ===================================================================== */
 window.Store = (function () {
-  const KEY = 'business_radar_v1'; // même clé : les données V1 sont conservées et migrées
+  const KEY = 'business_radar_v1'; // même clé : les données V1/V2 sont conservées et migrées
   const DEFAULTS = {
     favoris: [],
     projets: [],
@@ -15,57 +16,92 @@ window.Store = (function () {
       budgetMax: 3000000, testMin: 200000, testMax: 500000,
       seuilExceptionnel: 85,
       notif: { rapports: true, exceptionnelles: true, tendances: true },
-      domainesMasques: []      // domaines dont on ne veut pas de notification
+      domainesMasques: []
     }
   };
+  const STATUTS = ['Nouvelle idée', 'À analyser', 'Étude en cours', 'Validé', 'En préparation', 'Lancé', 'Abandonné'];
+  const MAP_V1 = { 'Idée': 'Nouvelle idée', 'Test de marché': 'Étude en cours', 'En pause': 'En préparation' };
   const clone = (o) => JSON.parse(JSON.stringify(o));
   let state = clone(DEFAULTS);
   let persistent = true;
+  let cloud = null;          // adaptateur Firestore (fourni par cloud.js)
+  let profileTimer = null;
+
+  /* --- Validation --- */
+  function cleanText(v, max) { return String(v == null ? '' : v).replace(/[\u0000-\u001F\u007F]/g, ' ').trim().slice(0, max); }
+  function cleanNum(v, max) { const n = Math.round(Number(String(v).replace(/[^\d.-]/g, ''))); return Number.isFinite(n) ? Math.min(Math.max(n, 0), max) : 0; }
+  function validateProjet(p) {
+    const out = {
+      id: cleanText(p.id, 40).replace(/[^A-Za-z0-9_-]/g, '') || ('p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)),
+      nom: cleanText(p.nom, 120),
+      oppId: cleanText(p.oppId, 60),
+      statut: STATUTS.includes(MAP_V1[p.statut] || p.statut) ? (MAP_V1[p.statut] || p.statut) : 'Nouvelle idée',
+      budget: cleanNum(p.budget, 100000000),
+      prochaineAction: cleanText(p.prochaineAction, 300),
+      notes: cleanText(p.notes, 3000),
+      cree: cleanText(p.cree, 40) || new Date().toISOString(),
+      maj: new Date().toISOString()
+    };
+    if (!out.nom) throw new Error('Le nom du projet est obligatoire.');
+    return out;
+  }
+  function cleanSettings(ds) {
+    ds = ds || {};
+    return {
+      budgetMax: cleanNum(ds.budgetMax, 1e9) || DEFAULTS.settings.budgetMax,
+      testMin: cleanNum(ds.testMin, 1e9) || DEFAULTS.settings.testMin,
+      testMax: cleanNum(ds.testMax, 1e9) || DEFAULTS.settings.testMax,
+      seuilExceptionnel: Math.min(cleanNum(ds.seuilExceptionnel, 100) || 85, 100),
+      notif: {
+        rapports: ds.notif && typeof ds.notif === 'object' ? !!ds.notif.rapports : true,
+        exceptionnelles: ds.notif && typeof ds.notif === 'object' ? !!ds.notif.exceptionnelles : true,
+        tendances: ds.notif && typeof ds.notif === 'object' ? !!ds.notif.tendances : true
+      },
+      domainesMasques: Array.isArray(ds.domainesMasques) ? ds.domainesMasques.map((x) => cleanText(x, 80)).slice(0, 20) : []
+    };
+  }
+  /* Données du profil envoyées dans le cloud (pas le journal) */
+  function profileOf(s) {
+    return {
+      favoris: s.favoris.map((x) => cleanText(x, 60)).slice(0, 500),
+      settings: cleanSettings(s.settings),
+      selection: s.selection ? cleanText(s.selection, 60) : null,
+      lastExport: s.lastExport || null
+    };
+  }
 
   function load() {
     try {
       const raw = localStorage.getItem(KEY);
       const saved = raw ? JSON.parse(raw) : {};
       state = Object.assign(clone(DEFAULTS), saved);
-      state.settings = Object.assign(clone(DEFAULTS.settings), saved.settings || {});
-      if (typeof state.settings.notif !== 'object') state.settings.notif = clone(DEFAULTS.settings.notif);
-      if (!Array.isArray(state.settings.domainesMasques)) state.settings.domainesMasques = [];
-      /* Migration V1 → V2 des statuts de projets */
-      const MAP = { 'Idée': 'Nouvelle idée', 'Test de marché': 'Étude en cours', 'En pause': 'En préparation' };
-      state.projets = (state.projets || []).map((p) => (MAP[p.statut] ? Object.assign(p, { statut: MAP[p.statut] }) : p));
+      state.settings = cleanSettings(saved.settings);
+      state.projets = (state.projets || []).map((p) => { try { return validateProjet(Object.assign({}, p, { maj: p.maj })); } catch (e) { return null; } }).filter(Boolean);
     } catch (e) {
       persistent = false;
       state = clone(DEFAULTS);
     }
   }
-  function save() {
+  function saveLocal() {
     try { localStorage.setItem(KEY, JSON.stringify(state)); }
     catch (e) { persistent = false; }
   }
-
-  /* --- Validation simple des données saisies --- */
-  const STATUTS = ['Nouvelle idée', 'À analyser', 'Étude en cours', 'Validé', 'En préparation', 'Lancé', 'Abandonné'];
-  function cleanText(v, max) { return String(v == null ? '' : v).replace(/[\u0000-\u001F\u007F]/g, ' ').trim().slice(0, max); }
-  function cleanNum(v, max) { const n = Math.round(Number(String(v).replace(/[^\d.-]/g, ''))); return Number.isFinite(n) ? Math.min(Math.max(n, 0), max) : 0; }
-  function validateProjet(p) {
-    const out = {
-      id: cleanText(p.id, 40) || ('p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)),
-      nom: cleanText(p.nom, 120),
-      oppId: cleanText(p.oppId, 60),
-      statut: STATUTS.includes(p.statut) ? p.statut : 'Nouvelle idée',
-      budget: cleanNum(p.budget, 100000000),
-      prochaineAction: cleanText(p.prochaineAction, 300),
-      notes: cleanText(p.notes, 3000),
-      cree: p.cree || new Date().toISOString(),
-      maj: new Date().toISOString()
-    };
-    if (!out.nom) throw new Error('Le nom du projet est obligatoire.');
-    return out;
+  /* Sauvegarde locale + envoi du profil au cloud (regroupé toutes les 0,6 s) */
+  function save() {
+    saveLocal();
+    if (cloud) {
+      clearTimeout(profileTimer);
+      profileTimer = setTimeout(() => cloud.saveProfile(profileOf(state)).catch((e) => logLocal('error', 'Synchronisation du profil : ' + e.message)), 600);
+    }
+  }
+  function logLocal(level, message) {
+    state.logs.unshift({ date: new Date().toISOString(), level: level === 'error' ? 'error' : 'info', message: cleanText(message, 500) });
+    state.logs = state.logs.slice(0, 100);
+    saveLocal();
   }
 
   load();
 
-  /* Demande au navigateur de ne pas effacer les données (stockage persistant) */
   let persistGranted = null;
   if (navigator.storage && navigator.storage.persist) {
     navigator.storage.persisted().then((ok) => ok ? true : navigator.storage.persist())
@@ -74,8 +110,10 @@ window.Store = (function () {
 
   return {
     STATUTS,
+    validateProjet, profileOf,
     isPersistent: () => persistent,
     persistGranted: () => persistGranted,
+    isCloud: () => !!cloud,
     lastExport: () => state.lastExport,
     markExport() { state.lastExport = new Date().toISOString(); save(); },
     setNotif(k, v) { state.settings.notif[k] = !!v; save(); },
@@ -99,40 +137,57 @@ window.Store = (function () {
       const v = validateProjet(p);
       const i = state.projets.findIndex((x) => x.id === v.id);
       if (i >= 0) { v.cree = state.projets[i].cree; state.projets[i] = v; } else state.projets.unshift(v);
-      save(); return v;
+      saveLocal();
+      if (cloud) cloud.saveProjet(v).catch((e) => logLocal('error', 'Synchronisation du projet : ' + e.message));
+      return v;
     },
-    deleteProjet(id) { state.projets = state.projets.filter((x) => x.id !== id); save(); },
+    deleteProjet(id) {
+      state.projets = state.projets.filter((x) => x.id !== id); saveLocal();
+      if (cloud) cloud.deleteProjet(id).catch((e) => logLocal('error', 'Suppression dans le cloud : ' + e.message));
+    },
 
-    setSelection(id) { state.selection = id; save(); },
+    setSelection(id) { if (state.selection !== id) { state.selection = id; save(); } },
 
     logs: () => state.logs,
-    log(level, message) {
-      state.logs.unshift({ date: new Date().toISOString(), level: level === 'error' ? 'error' : 'info', message: cleanText(message, 500) });
-      state.logs = state.logs.slice(0, 100);
-      save();
+    log: logLocal,
+    clearLogs() { state.logs = []; saveLocal(); },
+
+    /* ----- Liaison avec le cloud (appelé par cloud.js) ----- */
+    attachCloud(adapter) { cloud = adapter; },
+    detachCloud() { cloud = null; clearTimeout(profileTimer); },
+    /* Données reçues de Firestore : remplacent la copie locale */
+    applyRemoteProfile(p) {
+      if (!p) return;
+      state.favoris = Array.isArray(p.favoris) ? p.favoris.map((x) => cleanText(x, 60)) : [];
+      state.settings = cleanSettings(p.settings);
+      state.selection = p.selection || null;
+      state.lastExport = p.lastExport || null;
+      saveLocal();
     },
-    clearLogs() { state.logs = []; save(); },
+    applyRemoteProjets(list) {
+      state.projets = (list || []).map((p) => { try { const v = validateProjet(p); v.maj = p.maj || v.maj; return v; } catch (e) { return null; } })
+        .filter(Boolean).sort((a, b) => String(b.cree).localeCompare(String(a.cree)));
+      saveLocal();
+    },
+    /* Efface la copie locale (déconnexion) sans toucher au cloud */
+    clearLocal() { state = clone(DEFAULTS); try { localStorage.removeItem(KEY); } catch (e) { /* rien */ } },
 
     exportAll() { return { app: 'Business Radar', version: 1, exporte: new Date().toISOString(), donnees: clone(state) }; },
-    importAll(obj) {
+    async importAll(obj) {
       if (!obj || obj.app !== 'Business Radar' || !obj.donnees) throw new Error('Fichier non reconnu.');
       const d = obj.donnees;
       const next = clone(DEFAULTS);
       next.favoris = Array.isArray(d.favoris) ? d.favoris.map((x) => cleanText(x, 60)).slice(0, 500) : [];
-      const MAP = { 'Idée': 'Nouvelle idée', 'Test de marché': 'Étude en cours', 'En pause': 'En préparation' };
-      next.projets = Array.isArray(d.projets) ? d.projets.slice(0, 500).map((p) => validateProjet(Object.assign({}, p, { statut: MAP[p.statut] || p.statut }))) : [];
+      next.projets = Array.isArray(d.projets) ? d.projets.slice(0, 500).map(validateProjet) : [];
       next.logs = Array.isArray(d.logs) ? d.logs.slice(0, 100) : [];
-      const ds = d.settings || {};
-      next.settings = Object.assign(clone(DEFAULTS.settings), {
-        seuilExceptionnel: Math.min(cleanNum(ds.seuilExceptionnel, 100) || 85, 100),
-        notif: { rapports: ds.notif ? !!ds.notif.rapports : true, exceptionnelles: ds.notif ? !!ds.notif.exceptionnelles : true, tendances: ds.notif ? !!ds.notif.tendances : true },
-        domainesMasques: Array.isArray(ds.domainesMasques) ? ds.domainesMasques.map((x) => cleanText(x, 80)).slice(0, 20) : [],
-        budgetMax: cleanNum(d.settings && d.settings.budgetMax, 1e9) || DEFAULTS.settings.budgetMax,
-        testMin: cleanNum(d.settings && d.settings.testMin, 1e9) || DEFAULTS.settings.testMin,
-        testMax: cleanNum(d.settings && d.settings.testMax, 1e9) || DEFAULTS.settings.testMax
-      });
-      state = next; save();
+      next.settings = cleanSettings(d.settings);
+      next.lastExport = d.lastExport || null;
+      state = next; saveLocal();
+      if (cloud) await cloud.replaceAll(profileOf(state), state.projets);
     },
-    reset() { state = clone(DEFAULTS); save(); }
+    async reset() {
+      state = clone(DEFAULTS); saveLocal();
+      if (cloud) await cloud.replaceAll(profileOf(state), []);
+    }
   };
 })();
