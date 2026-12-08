@@ -3,15 +3,15 @@
    ---------------------------------------------------------------------
    ⚠️ NE JAMAIS écrire de clé API, de mot de passe ou de secret dans ce
    fichier : il est visible par tout le monde sur Internet.
-   La clé Claude API sera stockée côté serveur (phase 5).
+   La clé Claude API est un secret GitHub (phase 5).
    La configuration Firebase (phase 3) est publique par conception :
    la sécurité vient des règles Firestore + de l'authentification.
    ===================================================================== */
 window.BR_CONFIG = {
-  version: '2.2.0 – Phase 4',
+  version: '2.3.0 – Phase 5',
   mode: 'cloud',            // connexion obligatoire + données privées dans Firestore
   timezone: 'Africa/Dakar',
-  schedule: [               // Publications prévues (activées en phase 5)
+  schedule: [               // Affichage ; les vrais horaires sont dans .github/workflows
     { day: 2, label: 'Mardi',    hour: 8, minute: 0 },
     { day: 5, label: 'Vendredi', hour: 8, minute: 0 }
   ],
@@ -28,5 +28,5 @@ window.BR_CONFIG = {
   // Notifications : clé publique (la clé privée est un secret GitHub, jamais ici)
   vapidPublicKey: 'BG_yvtsemTaMymlG9u4a-1KzbV5xrehLpDJd9n7ee4j1R00oVN1amhtfFXaM3KhsvSIC7rRpgwdrWjDS5kWmSjs',
   siteUrl: 'https://thiamale01-cpu.github.io/business-radar/',
-  generateEndpoint: ''      // Phase 5 : adresse du service de génération (côté serveur)
+  generateUrl: 'https://github.com/thiamale01-cpu/business-radar/actions/workflows/rapport.yml'
 };

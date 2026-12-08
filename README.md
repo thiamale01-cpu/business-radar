@@ -1,4 +1,4 @@
-# BUSINESS RADAR – Version 2.2 (Phase 4)
+# BUSINESS RADAR – Version 2.3 (Phase 5)
 
 Application web mobile (PWA) de veille d'opportunités business, Sénégal et Afrique.
 
@@ -15,7 +15,7 @@ Application web mobile (PWA) de veille d'opportunités business, Sénégal et Af
 | app.js | Écrans et navigation |
 | notif.js | Activation des notifications sur l'appareil |
 | sw.js | Fonctionnement hors ligne, réception des notifications |
-| serveur/ | Envoi des notifications (lancé par GitHub, pas par l'app) |
+| serveur/ | Génération des rapports et envoi des notifications (lancés par GitHub, pas par l'app) |
 | .github/workflows/ | Horaires d'envoi : mardi et vendredi matin |
 | manifest.webmanifest | Installation sur iPhone |
 | *.png | Icônes |
@@ -51,7 +51,7 @@ Registre dans `js/data.js` → `sources` : éditeur, titre, lien, date de public
 
 ## Architecture évolutive
 
-- `data.js` = format des rapports. En phase 5, le service serveur produira exactement ce format et l'enregistrera dans Firestore.
+- `data.js` = format des rapports et exemples. Le service de génération produit ce format et l'enregistre dans Firestore.
 - `store.js` = couche de stockage. En phase 3, on y branche Firestore sans toucher aux écrans.
 - Les données V1 déjà enregistrées sont migrées automatiquement (statuts de projets, réglages).
 
@@ -61,13 +61,6 @@ Registre dans `js/data.js` → `sources` : éditeur, titre, lien, date de public
 2. Ouvrir le dossier `business-radar`.
 3. Double-cliquer sur `index.html` : l'application s'ouvre dans le navigateur.
 4. Pour voir le format iPhone dans Chrome : touche **F12**, puis l'icône téléphone/tablette en haut à gauche du panneau.
-
-## Ce qui est volontairement limité en phase 1
-
-- **Données de démonstration** : chiffres = hypothèses non vérifiées, aucune source.
-- **Pas de connexion** : ajoutée en phase 3 (Firebase).
-- **Données sur l'appareil uniquement** : pensez à « Exporter » dans Paramètres.
-- **Bouton « Générer »** : il enregistre honnêtement une erreur tant que le service IA n'est pas configuré (phase 5). Aucun faux rapport n'est créé.
 
 ## Notifications (phase 4)
 
@@ -89,6 +82,24 @@ Si l'app affiche « Accès refusé par les règles de sécurité », ajouter dan
     }
 
 À savoir : GitHub peut retarder un envoi programmé, et suspend les horaires après 60 jours sans activité dans un dépôt public (bouton « Enable workflow » dans Actions).
+
+## Rapports par IA (phase 5)
+
+Mise en service, une seule fois :
+
+1. **Clé API Claude** : sur platform.claude.com, ajouter un petit crédit prépayé, fixer une limite de dépense, créer une clé.
+2. **Secret GitHub** : Settings › Secrets and variables › Actions › `ANTHROPIC_API_KEY`. Jamais dans un fichier du dépôt.
+3. **Premier rapport** : Actions › Rapport › Run workflow.
+
+Ensuite, un rapport est généré chaque mardi et vendredi vers 06h13 (Dakar), puis annoncé à partir de 08h07. Le coût estimé de chaque rapport est affiché dans le journal GitHub.
+
+Contrôles faits par le code (`serveur/controle.js`), pas par l'IA :
+- une source n'est gardée que si la recherche web l'a réellement citée ;
+- un « fait » sans source valable devient une hypothèse ;
+- le statut est « partielle » s'il y a au moins un fait sourcé, sinon « idée IA » ; « vérifiée » est réservé au terrain ;
+- en cas d'erreur, rien n'est publié.
+
+Une source citée n'est pas une garantie : ouvrez-la avant toute décision.
 
 ## Formules financières
 

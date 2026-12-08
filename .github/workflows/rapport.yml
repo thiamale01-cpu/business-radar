@@ -1,0 +1,39 @@
+name: Rapport
+on:
+  workflow_dispatch:
+  schedule:
+    # Mardi et vendredi, avant les notifications de 08h. Les passages suivants
+    # ne servent que de secours : un rapport déjà publié ce jour n'est pas refait.
+    - cron: '13 6 * * 2,5'
+    - cron: '13 7 * * 2,5'
+    - cron: '23 9 * * 2,5'
+permissions:
+  contents: read
+concurrency:
+  group: rapport
+jobs:
+  generer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: serveur
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+      - name: Générer le rapport
+        run: node generer.js
+        env:
+          FORCE: ${{ github.event_name == 'workflow_dispatch' && 'oui' || 'non' }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      - name: Prévenir tout de suite (lancement manuel)
+        if: github.event_name == 'workflow_dispatch'
+        run: node envoyer.js
+        env:
+          MODE: rapport
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}

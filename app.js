@@ -102,10 +102,10 @@
         <span>${tag(VERIF[o.verification][0], VERIF[o.verification][1])}${tag(CONF[o.confiance][0], CONF[o.confiance][1])}</span>
         <button class="star ${Store.isFav(o.id) ? 'on' : ''}" data-fav="${esc(o.id)}" aria-label="Favori">★</button>
       </div>
-      ${sc ? `<div class="muted small">Résultat mensuel, scénario réaliste : <b class="${sc.resultat >= 0 ? 'pos' : 'neg'}">${Fin.fcfa(sc.resultat)}</b> (hypothèse)</div>` : '<div class="muted small">Fiche courte · analyse détaillée à générer</div>'}
+      ${sc ? `<div class="muted small">Résultat mensuel, scénario réaliste : <b class="${sc.resultat >= 0 ? 'pos' : 'neg'}">${Fin.fcfa(sc.resultat)}</b> (hypothèse)</div>` : '<div class="muted small">Fiche courte</div>'}
     </div>`;
   }
-  const noDetail = '<div class="card warn"><b>Analyse détaillée non disponible.</b><p class="small" style="margin:6px 0 0">Dans cette démonstration, seules les 3 meilleures opportunités ont une fiche complète. En phase 5, chaque opportunité sera analysée et sourcée automatiquement.</p></div>';
+  const noDetail = '<div class="card warn"><b>Analyse détaillée non disponible.</b><p class="small" style="margin:6px 0 0">Seules les 3 meilleures opportunités de chaque rapport ont une fiche complète.</p></div>';
   const natureCell = (x) => `${natureTag(x.nature || 'hypothese')}${srcLink(x.source)}`;
 
   /* ---------- Sections d'une fiche ---------- */
@@ -118,6 +118,7 @@
       ${Object.entries(SCORES).map(([k, [lab, max]]) => `<div class="crit"><div class="row between small"><span><b>${lab}</b></span><b>${o.scores[k]} / ${max}</b></div><div class="bar ${o.scores[k] / max < 0.6 ? 'o' : ''}"><i style="width:${o.scores[k] / max * 100}%"></i></div>${o.justifications ? `<div class="small muted">${esc(o.justifications[k])}</div>` : ''}</div>`).join('')}
       ${o.justification ? `<p class="small" style="margin-top:8px"><b>Justification :</b> ${esc(o.justification)}</p>` : ''}
       <p class="muted small" style="margin-top:8px">Le score est une évaluation qualitative. Sa fiabilité dépend du niveau de confiance indiqué ci-dessus.</p></div>`;
+    if (!d && o.preuves && o.preuves.length) h += `<div class="card"><h3>Faits sourcés</h3><ul class="small">${o.preuves.map((p) => `<li>${esc(p.texte)}${srcLink(p.source)}</li>`).join('')}</ul></div>`;
     if (!d) return h + noDetail;
     const sc = Fin.scenario(d, 'realiste');
     const groups = ['fait', 'estimation', 'hypothese', 'a-confirmer'];
@@ -202,7 +203,7 @@
     return `${demoBanner()}
       <div class="card dark"><div class="muted">Prochain rapport</div>
         <div style="font-size:18px;font-weight:800;margin:2px 0 4px">${next ? esc(fmtDate(next.toISOString(), true)) : '—'}</div>
-        <div class="muted small">Heure de Dakar · génération automatique en phase 5</div>
+        <div class="muted small">Heure de Dakar · génération automatique</div>
         <button class="btn green" style="margin-top:12px" id="btnGen">⟳ Générer un rapport maintenant</button></div>
       <div class="kpis">
         <div class="kpi"><div class="v">${opps.length}</div><div class="l">Opportunités analysées</div></div>
@@ -379,7 +380,7 @@
   };
 
   screens.sources = (sid) => {
-    const used = (id) => allOpps().filter((o) => o.detail && (o.detail.informations.some((x) => x.source === id) || o.detail.investissement.some((x) => x.source === id)));
+    const used = (id) => allOpps().filter((o) => (o.preuves || []).some((p) => p.source === id) || o.detail && (o.detail.informations.some((x) => x.source === id) || o.detail.investissement.some((x) => x.source === id)));
     const fiab = { faible: 'o', moyenne: 'b', elevee: 'g' };
     return `<p class="muted small">Chaque source indique sa date de publication et sa date de consultation. Une source commerciale ou de presse n’a pas la valeur d’une source officielle : vérifiez toujours avant de décider.</p>
       ${DATA.sources.map((s) => `<div class="card ${s.id === sid ? 'hl' : ''}" id="src-${esc(s.id)}"><div class="row between"><b>[${esc(s.id)}] ${esc(s.editeur)}</b>${tag('Fiabilité ' + s.fiabilite, fiab[s.fiabilite])}</div>
@@ -401,7 +402,7 @@
       bloque: () => carte('warn', 'Notifications bloquées', 'Sur iPhone : Réglages › Notifications › Biz Radar, puis autorisez les notifications.'),
       inactif: () => carte('', 'Notifications désactivées', 'Activez-les pour être prévenu sur cet appareil.', '<button class="btn green" id="btnNotifOn">Activer les notifications</button>'),
       incomplet: () => carte('warn', 'Activation incomplète', 'Cet appareil a donné son accord, mais il n’est pas enregistré dans le cloud. Aucune alerte n’arrivera.', '<button class="btn green" id="btnNotifOn">Réessayer</button>' + off),
-      actif: () => carte('', 'Notifications activées', 'Cet appareil est enregistré. Les alertes partiront dès qu’un vrai rapport sera publié (phase 5).', '<button class="btn sec" id="btnNotifTest">Essai d’affichage</button>' + off)
+      actif: () => carte('', 'Notifications activées', 'Cet appareil est enregistré. Les alertes partent après chaque nouveau rapport.', '<button class="btn sec" id="btnNotifTest">Essai d’affichage</button>' + off)
     }[etat]();
   }
 
@@ -459,7 +460,7 @@
         <p class="hint">Zones : Sénégal en priorité, Afrique de l'Ouest, Afrique centrale, international accessible depuis le Sénégal. Activité en parallèle d'un CDI.</p>
         <button class="btn" style="margin-top:10px" type="submit">Enregistrer</button></form></div>
       <div class="card"><h3>Planification des rapports</h3>
-        ${CFG.schedule.map((s) => `<div class="switch"><span>${s.label} à ${String(s.hour).padStart(2, '0')}h${String(s.minute).padStart(2, '0')}</span>${tag('Phase 5')}</div>`).join('')}
+        ${CFG.schedule.map((s) => `<div class="switch"><span>${s.label} à ${String(s.hour).padStart(2, '0')}h${String(s.minute).padStart(2, '0')}</span>${tag('Automatique', 'g')}</div>`).join('')}
         <p class="hint">Fuseau horaire : ${esc(CFG.timezone)}</p>
         <button class="btn green" style="margin-top:10px" id="btnGen">⟳ Générer un rapport maintenant</button></div>
       <div class="card"><h3>Sauvegarde et stockage</h3>
@@ -502,18 +503,10 @@
   }
 
   /* ---------- Actions ---------- */
+  /* La clé Claude reste chez GitHub : le lancement manuel se fait donc sur la page du dépôt */
   async function genererRapport() {
-    if (!CFG.generateEndpoint) {
-      Store.log('error', "Génération demandée : service IA non configuré (phase 5). Aucun rapport n'a été généré.");
-      toast('Service IA non configuré (phase 5). Aucun rapport généré.', true); return;
-    }
-    try {
-      const res = await fetch(CFG.generateEndpoint, { method: 'POST' });
-      if (!res.ok) throw new Error('réponse ' + res.status);
-      Store.log('info', 'Demande de génération envoyée.'); toast('Demande envoyée. Le rapport apparaîtra une fois terminé.');
-    } catch (e) {
-      Store.log('error', 'Échec de la génération : ' + e.message + '. Aucun rapport publié.'); toast('Échec de la génération (voir le journal).', true);
-    }
+    if (!await ask('Chaque rapport est payant (API Claude). GitHub va s’ouvrir : touchez « Run workflow » pour lancer. Le rapport arrive ici quelques minutes après.', 'Ouvrir GitHub')) return;
+    if (!window.open(CFG.generateUrl, '_blank', 'noopener')) Store.log('info', 'Page de génération : ' + CFG.generateUrl);
   }
   function download(obj, name) {
     const blob = new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' });

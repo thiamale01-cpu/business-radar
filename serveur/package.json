@@ -3,6 +3,13 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "scripts": { "envoyer": "node envoyer.js", "test": "node --test" },
-  "dependencies": { "firebase-admin": "14.5.1", "web-push": "4.0.0" }
+  "scripts": {
+    "envoyer": "node envoyer.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.18.0",
+    "firebase-admin": "14.5.1",
+    "web-push": "4.0.0"
+  }
 }
