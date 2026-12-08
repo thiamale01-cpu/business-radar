@@ -8,7 +8,7 @@
    la sécurité vient des règles Firestore + de l'authentification.
    ===================================================================== */
 window.BR_CONFIG = {
-  version: '2.1.0 – Phase 3',
+  version: '2.2.0 – Phase 4',
   mode: 'cloud',            // connexion obligatoire + données privées dans Firestore
   timezone: 'Africa/Dakar',
   schedule: [               // Publications prévues (activées en phase 5)
@@ -25,5 +25,8 @@ window.BR_CONFIG = {
     messagingSenderId: '704706638079',
     appId: '1:704706638079:web:3cb3e2f076d998124a1cca'
   },
+  // Notifications : clé publique (la clé privée est un secret GitHub, jamais ici)
+  vapidPublicKey: 'BG_yvtsemTaMymlG9u4a-1KzbV5xrehLpDJd9n7ee4j1R00oVN1amhtfFXaM3KhsvSIC7rRpgwdrWjDS5kWmSjs',
+  siteUrl: 'https://thiamale01-cpu.github.io/business-radar/',
   generateEndpoint: ''      // Phase 5 : adresse du service de génération (côté serveur)
 };

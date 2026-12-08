@@ -4,6 +4,8 @@
      users/{uid}                   → profil : favoris, réglages
      users/{uid}/projets/{id}      → projets
      users/{uid}/reports/{id}      → rapports (écrits par le serveur en phase 5)
+     users/{uid}/appareils/{id}    → appareils abonnés aux notifications
+     users/{uid}/envois/{id}       → notifications déjà parties (serveur uniquement)
    ===================================================================== */
 window.Cloud = (function () {
   const cfg = window.BR_CONFIG && window.BR_CONFIG.firebase;
@@ -128,6 +130,13 @@ window.Cloud = (function () {
     async resetPassword(email) {
       try { await F.sendPasswordResetEmail(auth, email.trim()); return null; }
       catch (e) { return msg(e); }
+    },
+    /* Appareils abonnés aux notifications : retournent null ou un message d'erreur */
+    async saveAppareil(id, a) {
+      try { await F.setDoc(F.doc(db, 'users', uid, 'appareils', id), a); return null; } catch (e) { return msg(e); }
+    },
+    async deleteAppareil(id) {
+      try { await F.deleteDoc(F.doc(db, 'users', uid, 'appareils', id)); return null; } catch (e) { return msg(e); }
     },
     async signOut() {
       Store.detachCloud();

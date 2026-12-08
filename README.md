@@ -1,4 +1,4 @@
-# BUSINESS RADAR – Version 2 (Phase 1)
+# BUSINESS RADAR – Version 2.2 (Phase 4)
 
 Application web mobile (PWA) de veille d'opportunités business, Sénégal et Afrique.
 
@@ -13,7 +13,10 @@ Application web mobile (PWA) de veille d'opportunités business, Sénégal et Af
 | store.js | Stockage des favoris, projets, journal |
 | finance.js | Calculs financiers |
 | app.js | Écrans et navigation |
-| sw.js | Fonctionnement hors ligne |
+| notif.js | Activation des notifications sur l'appareil |
+| sw.js | Fonctionnement hors ligne, réception des notifications |
+| serveur/ | Envoi des notifications (lancé par GitHub, pas par l'app) |
+| .github/workflows/ | Horaires d'envoi : mardi et vendredi matin |
 | manifest.webmanifest | Installation sur iPhone |
 | *.png | Icônes |
 
@@ -65,7 +68,27 @@ Registre dans `js/data.js` → `sources` : éditeur, titre, lien, date de public
 - **Pas de connexion** : ajoutée en phase 3 (Firebase).
 - **Données sur l'appareil uniquement** : pensez à « Exporter » dans Paramètres.
 - **Bouton « Générer »** : il enregistre honnêtement une erreur tant que le service IA n'est pas configuré (phase 5). Aucun faux rapport n'est créé.
-- **Notifications** : phase 4.
+
+## Notifications (phase 4)
+
+Mise en service, une seule fois :
+
+1. **Clé Firebase** : console Firebase › Paramètres du projet › Comptes de service › « Générer une nouvelle clé privée ». Un fichier JSON est téléchargé.
+2. **Secrets GitHub** : dépôt › Settings › Secrets and variables › Actions › New repository secret.
+   - `FIREBASE_SERVICE_ACCOUNT` : tout le contenu du fichier JSON
+   - `VAPID_PRIVATE_KEY` : la clé du fichier VAPID_PRIVATE_KEY.txt
+3. **iPhone** : ouvrir l'app depuis l'écran d'accueil › Plus › Notifications › Activer.
+4. **Test** : GitHub › Actions › Notifications › Run workflow › mode `test`.
+
+Ces deux clés ne doivent jamais être mises dans le dépôt, qui est public.
+
+Si l'app affiche « Accès refusé par les règles de sécurité », ajouter dans les règles Firestore, en reprenant la même condition que pour `projets` :
+
+    match /users/{userId}/appareils/{id} {
+      allow read, write: if <même condition que pour projets>;
+    }
+
+À savoir : GitHub peut retarder un envoi programmé, et suspend les horaires après 60 jours sans activité dans un dépôt public (bouton « Enable workflow » dans Actions).
 
 ## Formules financières
 

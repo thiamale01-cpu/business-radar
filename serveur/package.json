@@ -1,0 +1,8 @@
+{
+  "name": "business-radar-notifications",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": { "envoyer": "node envoyer.js", "test": "node --test" },
+  "dependencies": { "firebase-admin": "14.5.1", "web-push": "4.0.0" }
+}

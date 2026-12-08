@@ -389,6 +389,22 @@
         ${used(s.id).length ? `<div class="small" style="margin-top:6px">Utilisée dans : ${used(s.id).map((o) => `<a href="#/opportunite/${enc(o.id)}">${esc(o.titre.split(' ').slice(0, 5).join(' '))}…</a>`).join(', ')}</div>` : ''}</div>`).join('')}`;
   };
 
+  /* État des notifications sur cet appareil */
+  function carteNotif() {
+    const N = window.Notif; const etat = N.etat();
+    const carte = (cls, titre, texte, btns) => `<div class="card ${cls}"><h3>${titre}</h3><p class="small" style="margin:0">${texte}</p>${btns ? `<div class="btns" style="margin-top:10px">${btns}</div>` : ''}${N.erreur() ? `<p class="err-msg">${esc(N.erreur())}</p>` : ''}</div>`;
+    const off = '<button class="btn sec" id="btnNotifOff">Désactiver sur cet appareil</button>';
+    return {
+      'a-installer': () => carte('warn', 'Installez d’abord l’application', 'Dans Safari : bouton Partager, puis « Sur l’écran d’accueil ». Ouvrez ensuite Biz Radar depuis son icône et revenez ici. iOS 16.4 ou plus récent est nécessaire.'),
+      'non-supporte': () => carte('warn', 'Notifications indisponibles', 'Ce navigateur ne les prend pas en charge. Sur iPhone, iOS 16.4 ou plus récent est nécessaire.'),
+      chargement: () => carte('', 'Notifications', 'Vérification de cet appareil…'),
+      bloque: () => carte('warn', 'Notifications bloquées', 'Sur iPhone : Réglages › Notifications › Biz Radar, puis autorisez les notifications.'),
+      inactif: () => carte('', 'Notifications désactivées', 'Activez-les pour être prévenu sur cet appareil.', '<button class="btn green" id="btnNotifOn">Activer les notifications</button>'),
+      incomplet: () => carte('warn', 'Activation incomplète', 'Cet appareil a donné son accord, mais il n’est pas enregistré dans le cloud. Aucune alerte n’arrivera.', '<button class="btn green" id="btnNotifOn">Réessayer</button>' + off),
+      actif: () => carte('', 'Notifications activées', 'Cet appareil est enregistré. Les alertes partiront dès qu’un vrai rapport sera publié (phase 5).', '<button class="btn sec" id="btnNotifTest">Essai d’affichage</button>' + off)
+    }[etat]();
+  }
+
   screens.notifications = () => {
     const st = Store.settings();
     const sw = (k, lab, hint) => `<label class="switch"><span><b>${lab}</b><br><span class="hint">${hint}</span></span><input type="checkbox" class="toggle" data-notif="${k}" ${st.notif[k] ? 'checked' : ''}></label>`;
@@ -397,9 +413,9 @@
     if (st.notif.rapports) preview.push(`Nouveau rapport : ${opps.length} opportunités, meilleure note ${total(opps[0])}/100.`);
     if (st.notif.exceptionnelles) opps.filter(isExceptionnelle).filter((o) => !st.domainesMasques.includes(o.domaine)).forEach((o) => preview.push('Opportunité exceptionnelle : ' + o.titre));
     if (st.notif.tendances) (current().tendances || []).filter((t) => !st.domainesMasques.includes(t.domaine)).forEach((t) => preview.push('Tendance : ' + t.titre));
-    return `<div class="card warn small"><b>Activation en phase 4.</b> Sur iPhone, les notifications web nécessitent iOS 16.4 ou plus récent et l’application installée sur l’écran d’accueil. Vos choix ci-dessous sont déjà enregistrés.</div>
+    return `${carteNotif()}
       <div class="card"><h3>Catégories</h3>
-        ${sw('rapports', 'Rapports hebdomadaires', 'Mardi et vendredi à 08h00 (Dakar)')}
+        ${sw('rapports', 'Rapports hebdomadaires', 'Mardi et vendredi matin, à partir de 08h00 (Dakar)')}
         ${sw('exceptionnelles', 'Opportunités exceptionnelles', 'Score élevé + confiance au moins moyenne + vérification partielle')}
         ${sw('tendances', 'Résumé des nouvelles tendances', 'Envoyé avec chaque rapport')}
         <label>Seuil « exceptionnelle » (score sur 100)</label><input type="number" inputmode="numeric" min="50" max="100" value="${st.seuilExceptionnel}" id="seuilExc"></div>
@@ -528,7 +544,10 @@
     if (ds.exportreport) { const r = DATA.reports.find((x) => x.id === ds.exportreport); download(r, 'rapport-' + r.id + '.json'); return; }
     if (ds.copyreport) { const r = DATA.reports.find((x) => x.id === ds.copyreport); copy(JSON.stringify(r, null, 2), 'Rapport copié'); return; }
     if (t.id === 'btnReset') { if (await ask(Store.isCloud() ? 'Effacer définitivement favoris, projets et réglages, sur cet appareil ET dans le cloud ?' : 'Effacer définitivement favoris, projets et journal sur cet appareil ?', 'Effacer')) { try { await Store.reset(); toast('Données effacées'); } catch (err) { toast('Effacement cloud impossible : ' + err.message, true); } route(); } return; }
-    if (t.id === 'btnLogout') { if (await ask('Se déconnecter ? Les données de cet appareil seront effacées ; elles restent dans votre espace cloud.', 'Se déconnecter')) { await window.Cloud.signOut(); } return; }
+    if (t.id === 'btnLogout') { if (await ask('Se déconnecter ? Les données de cet appareil seront effacées ; elles restent dans votre espace cloud.', 'Se déconnecter')) { await window.Notif.desactiver(); await window.Cloud.signOut(); } return; }
+    if (t.id === 'btnNotifOn') { t.disabled = true; if (await window.Notif.activer()) toast('Notifications activées'); else toast('Notifications non activées', true); return; }
+    if (t.id === 'btnNotifOff') { t.disabled = true; if (await window.Notif.desactiver()) toast('Notifications désactivées'); else toast('Désactivation impossible', true); return; }
+    if (t.id === 'btnNotifTest') { try { await window.Notif.essaiLocal(); } catch (err) { toast('Essai impossible : ' + err.message, true); } return; }
     if (t.id === 'btnForgot') { const em = (document.querySelector('#loginForm [name=email]') || {}).value || ''; const box = document.getElementById('loginErr'); if (!em) { box.textContent = 'Saisissez d’abord votre e-mail ci-dessus.'; return; } const err = await window.Cloud.resetPassword(em); box.textContent = err || 'Si ce compte existe, un e-mail de réinitialisation a été envoyé.'; box.className = err ? 'err-msg' : 'ok-msg'; return; }
     if (t.id === 'btnClearLogs') { Store.clearLogs(); route(); }
   });
@@ -580,6 +599,10 @@
 
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     navigator.serviceWorker.register('sw.js').catch((e) => Store.log('error', 'Service worker : ' + e.message));
+    /* Appui sur une notification quand l'app est déjà ouverte */
+    navigator.serviceWorker.addEventListener('message', (e) => {
+      if (e.data && e.data.type === 'ouvrir' && /^#\//.test(e.data.hash)) location.hash = e.data.hash;
+    });
   }
 
   /* ---------- Écran de connexion (authentification obligatoire) ---------- */
@@ -621,7 +644,9 @@
       if (err) toast('Données cloud : ' + err, true);
       if (!started) { started = true; window.addEventListener('hashchange', route); }
       route();
+      window.Notif.init();
     });
   }
+  window.Notif.onChange(() => { if (!needLogin() && location.hash.startsWith('#/notifications')) route(); });
   boot();
 })();

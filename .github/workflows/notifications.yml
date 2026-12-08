@@ -1,0 +1,37 @@
+name: Notifications
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "test = message d'essai ; rapport = annoncer le dernier rapport"
+        type: choice
+        options: [test, rapport]
+        default: test
+  schedule:
+    # Mardi et vendredi, heure UTC = heure de Dakar. Plusieurs passages car GitHub
+    # peut retarder ou sauter un horaire ; un rapport n'est annoncé qu'une fois.
+    - cron: '7 8 * * 2,5'
+    - cron: '37 8 * * 2,5'
+    - cron: '17 10 * * 2,5'
+permissions:
+  contents: read
+concurrency:
+  group: notifications
+jobs:
+  envoyer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: serveur
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+      - run: node envoyer.js
+        env:
+          MODE: ${{ inputs.mode || 'rapport' }}
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
