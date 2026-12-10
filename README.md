@@ -45,6 +45,13 @@ Une idée générée par l'IA n'est jamais présentée comme vérifiée :
 Chaque information porte une nature : **Fait sourcé** (avec lien vers une source datée), **Estimation**, **Hypothèse**, **À confirmer**.
 Une opportunité n'est « exceptionnelle » que si score ≥ seuil (85 par défaut), confiance au moins moyenne ET vérification au moins partielle.
 
+
+## Contenu de chaque rapport (depuis le 10/12/2026)
+
+- **Au moins 3 opportunités IA sur 10** : l'IA est au cœur de l'offre vendue (champ `ia`, badge 🤖 IA, filtre « 🤖 IA »). Si Claude en propose trop peu, les meilleures idées IA hors du top 10 remplacent les plus faibles ; sinon le manque est signalé dans le journal GitHub.
+- **Toute l'Afrique de l'Ouest** : au moins 4 opportunités hors Sénégal (Côte d'Ivoire, Mali, Burkina Faso, Guinée, Bénin, Togo, Niger, Ghana, Nigeria, Mauritanie, etc.), avec le pays indiqué (champ `pays`, badge 📍, filtre par pays).
+- Réglages : `quotaIA` et `quotaHorsSenegal` dans config.js ; liste des pays dans data.js (`paysAO`).
+
 ## Sources
 
 Registre dans `js/data.js` → `sources` : éditeur, titre, lien, date de publication, date de consultation, type, fiabilité.

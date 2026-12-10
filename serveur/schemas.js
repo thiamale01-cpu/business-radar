@@ -1,7 +1,7 @@
 /* BUSINESS RADAR – Format imposé à Claude (sorties JSON structurées). */
 export const MAX = { demande: 25, rentabilite: 20, facilite: 15, concurrence: 15, croissance: 15, adequation: 10 };
 
-const T = { type: 'string' }, N = { type: 'number' }, I = { type: 'integer' };
+const B = { type: 'boolean' }, T = { type: 'string' }, N = { type: 'number' }, I = { type: 'integer' };
 const choix = (l) => ({ type: 'string', enum: l });
 const liste = (items) => ({ type: 'array', items });
 const obj = (properties) => ({ type: 'object', properties, required: Object.keys(properties), additionalProperties: false });
@@ -11,10 +11,10 @@ const info = obj({ texte: T, nature, source: T });
 const poste = obj({ poste: T, montant: I, nature, source: T });
 
 /* Étape 2 : la liste des 10 opportunités */
-export const schemaListe = (domaines, zones) => obj({
+export const schemaListe = (domaines, zones, pays) => obj({
   tendances: liste(obj({ titre: T, texte: T, nature, source: T, domaine: choix(domaines) })),
   opportunites: liste(obj({
-    titre: T, domaine: choix(domaines), zone: choix(zones), resume: T,
+    titre: T, ia: B, domaine: choix(domaines), zone: choix(zones), pays: choix(pays), resume: T,
     scores: parCritere(I), justifications: parCritere(T),
     preuves: liste(obj({ texte: T, source: T }))
   }))

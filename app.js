@@ -46,6 +46,9 @@
   const tag = (label, cls) => `<span class="tag ${cls || ''}">${esc(label)}</span>`;
   const natureTag = (n) => tag(NATURE[n][0], NATURE[n][1]);
   const srcLink = (id) => id && getSrc(id) ? ` <a class="src" href="#/sources/${enc(id)}">[${esc(id)}]</a>` : '';
+  const IA_DOM = 'Intelligence artificielle et automatisation';
+  /* Anciens rapports sans le champ « ia » : on se fie au domaine */
+  const isIA = (o) => o.ia === true || (o.ia === undefined && (o.domaine === IA_DOM || o.domaine2 === IA_DOM));
   const isExceptionnelle = (o) => total(o) >= Store.settings().seuilExceptionnel && o.confiance !== 'faible' && o.verification !== 'idee-ia';
 
   function dejaPresentee(opp, reportIndex) {
@@ -93,7 +96,7 @@
         <div class="rank ${top ? 'top' : ''}">${rank}</div>
         <a class="opp grow" href="#/opportunite/${enc(o.id)}">
           <div class="opp-title">${esc(o.titre)}</div>
-          <div>${isExceptionnelle(o) ? tag('Exceptionnelle', 'g') : ''}${top ? tag('Top 3', 'g') : ''}${tag(o.domaine)}${dp ? tag('Déjà présentée', 'o') : tag('Nouvelle', 'n')}</div>
+          <div>${isExceptionnelle(o) ? tag('Exceptionnelle', 'g') : ''}${top ? tag('Top 3', 'g') : ''}${isIA(o) ? tag('🤖 IA', 'b') : ''}${o.pays && o.pays !== 'Sénégal' ? tag('📍 ' + o.pays) : ''}${tag(o.domaine)}${dp ? tag('Déjà présentée', 'o') : tag('Nouvelle', 'n')}</div>
         </a>
         ${scoreBlock(o)}
       </div>
@@ -113,7 +116,7 @@
     const d = o.detail;
     let h = `<div class="card ${o.verification === 'idee-ia' ? 'warn' : ''}"><b>${esc(VERIF[o.verification][0])}</b> · ${esc(CONF[o.confiance][0])}
       <p class="small" style="margin:6px 0 0">${o.verification === 'idee-ia' ? 'Cette idée n’a fait l’objet d’aucune vérification. Elle sert de point de départ à une étude, pas de décision d’investissement.' : 'Certains éléments sont appuyés par des sources ; les chiffres financiers restent des hypothèses.'}</p></div>
-      <div class="card"><p>${esc(o.resume)}</p><div>${tag(o.domaine)}${o.domaine2 ? tag(o.domaine2) : ''}${tag(o.zone)}</div></div>
+      <div class="card"><p>${esc(o.resume)}</p><div>${tag(o.domaine)}${o.domaine2 ? tag(o.domaine2) : ''}${tag(o.pays || o.zone)}</div></div>
       <div class="card"><h3>Score : ${total(o)} / 100</h3>
       ${Object.entries(SCORES).map(([k, [lab, max]]) => `<div class="crit"><div class="row between small"><span><b>${lab}</b></span><b>${o.scores[k]} / ${max}</b></div><div class="bar ${o.scores[k] / max < 0.6 ? 'o' : ''}"><i style="width:${o.scores[k] / max * 100}%"></i></div>${o.justifications ? `<div class="small muted">${esc(o.justifications[k])}</div>` : ''}</div>`).join('')}
       ${o.justification ? `<p class="small" style="margin-top:8px"><b>Justification :</b> ${esc(o.justification)}</p>` : ''}
@@ -233,15 +236,16 @@
     if (filt.vue === 'top3') list = list.filter((o) => current().top3.includes(o.id));
     if (filt.vue === 'nouvelles') list = list.filter((o) => !dejaPresentee(o, 0));
     if (filt.vue === 'exceptionnelles') list = list.filter(isExceptionnelle);
+    if (filt.vue === 'ia') list = list.filter(isIA);
     if (filt.domaine) list = list.filter((o) => o.domaine === filt.domaine || o.domaine2 === filt.domaine);
-    if (filt.zone) list = list.filter((o) => o.zone === filt.zone);
+    if (filt.zone) list = list.filter((o) => o.zone === filt.zone || o.pays === filt.zone);
     if (filt.tri === 'confiance') list.sort((a, b) => CONF[b.confiance][2] - CONF[a.confiance][2] || total(b) - total(a));
     const ranks = Object.fromEntries(allOpps().map((o, i) => [o.id, i + 1]));
     return `${demoBanner()}
-      <div class="chips">${[['toutes', 'Toutes'], ['top3', 'Top 3'], ['nouvelles', 'Nouvelles'], ['exceptionnelles', 'Exceptionnelles']].map(([k, l]) => `<a class="chip ${k === filt.vue ? 'active' : ''}" href="#/opportunites/${k}">${l}</a>`).join('')}</div>
+      <div class="chips">${[['toutes', 'Toutes'], ['top3', 'Top 3'], ['nouvelles', 'Nouvelles'], ['exceptionnelles', 'Exceptionnelles'], ['ia', '🤖 IA']].map(([k, l]) => `<a class="chip ${k === filt.vue ? 'active' : ''}" href="#/opportunites/${k}">${l}</a>`).join('')}</div>
       <div class="filters">
         <select data-filt="domaine" aria-label="Domaine"><option value="">Tous les domaines</option>${DATA.domaines.map((d) => `<option ${d === filt.domaine ? 'selected' : ''}>${esc(d)}</option>`).join('')}</select>
-        <select data-filt="zone" aria-label="Zone"><option value="">Toutes les zones</option>${DATA.zones.map((z) => `<option ${z === filt.zone ? 'selected' : ''}>${esc(z)}</option>`).join('')}</select>
+        <select data-filt="zone" aria-label="Zone"><option value="">Toutes les zones</option>${DATA.zones.map((z) => `<option ${z === filt.zone ? 'selected' : ''}>${esc(z)}</option>`).join('')}<optgroup label="Par pays">${(DATA.paysAO || []).map((z) => `<option ${z === filt.zone ? 'selected' : ''}>${esc(z)}</option>`).join('')}</optgroup></select>
         <select data-filt="tri" aria-label="Tri"><option value="score" ${filt.tri === 'score' ? 'selected' : ''}>Trier par score</option><option value="confiance" ${filt.tri === 'confiance' ? 'selected' : ''}>Trier par confiance</option></select>
       </div>
       <p class="muted small">${list.length} résultat(s) · ${esc(current().titre)} · ${esc(fmtDate(current().date))}</p>
@@ -457,7 +461,7 @@
       <div class="card"><h3>Mes moyens disponibles</h3><form id="profForm">
         <label>Budget maximum par projet (FCFA)</label><input name="budgetMax" type="number" inputmode="numeric" value="${st.budgetMax}">
         <div class="sim-grid"><div><label>Test mini (FCFA)</label><input name="testMin" type="number" inputmode="numeric" value="${st.testMin}"></div><div><label>Test maxi (FCFA)</label><input name="testMax" type="number" inputmode="numeric" value="${st.testMax}"></div></div>
-        <p class="hint">Zones : Sénégal en priorité, Afrique de l'Ouest, Afrique centrale, international accessible depuis le Sénégal. Activité en parallèle d'un CDI.</p>
+        <p class="hint">Zones : toute l'Afrique de l'Ouest (au moins 4 opportunités hors Sénégal par rapport), puis Afrique centrale et international accessible depuis le Sénégal. Au moins 3 opportunités IA par rapport. Activité en parallèle d'un CDI.</p>
         <button class="btn" style="margin-top:10px" type="submit">Enregistrer</button></form></div>
       <div class="card"><h3>Planification des rapports</h3>
         ${CFG.schedule.map((s) => `<div class="switch"><span>${s.label} à ${String(s.hour).padStart(2, '0')}h${String(s.minute).padStart(2, '0')}</span>${tag('Automatique', 'g')}</div>`).join('')}

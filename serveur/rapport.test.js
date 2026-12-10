@@ -87,3 +87,38 @@ test('doublons retirés dans un même rapport', () => {
   const l = listeBrute(); l.opportunites[1].titre = 'IDEE 0 !';
   assert.equal(controlerListe(l, { sources: [], domaines, zones, dejaVus: [], idRapport: 'r' }).opportunites.length, 9);
 });
+test('quota IA : les meilleures idées IA hors du top 10 remplacent les plus faibles', () => {
+  const l = { tendances: [], opportunites: [...Array(14)].map((_, i) => opp(100 + i, { scores: crit(i < 10 ? 10 : 1), ia: i >= 11 })) };
+  const r = controlerListe(l, { sources: [], domaines, zones, dejaVus: [], idRapport: 'r', quotaIA: 3 });
+  assert.equal(r.opportunites.length, 10);
+  assert.deepEqual(r.quotaIA, { demande: 3, obtenu: 3 });
+  assert.equal(r.opportunites.filter((o) => !o.ia).length, 7);
+  const peu = controlerListe({ tendances: [], opportunites: [...Array(10)].map((_, i) => opp(200 + i, { ia: i === 0 })) }, { sources: [], domaines, zones, dejaVus: [], idRapport: 'r', quotaIA: 3 });
+  assert.deepEqual(peu.quotaIA, { demande: 3, obtenu: 1 });   // publié quand même, et signalé
+  assert.equal(opp(1).ia, undefined); assert.equal(peu.opportunites.find((o) => o.titre === 'Idée 201').ia, false);
+});
+test('pays : la zone suit le pays, pays inconnu rangé hors Afrique de l’Ouest', () => {
+  const Z = ['Sénégal', "Afrique de l'Ouest", 'Afrique centrale', 'International'];
+  const l = { tendances: [], opportunites: [
+    opp(1, { zone: 'Sénégal', pays: 'Côte d’Ivoire' }), opp(2, { zone: "Afrique de l'Ouest", pays: 'Sénégal' }),
+    opp(3, { zone: 'Sénégal', pays: 'Plusieurs pays' }), opp(4, { zone: 'Sénégal', pays: 'Hors Afrique de l’Ouest' }),
+    opp(5, { zone: 'Afrique centrale', pays: 'Hors Afrique de l’Ouest' }), opp(6, { zone: 'Sénégal', pays: 'Atlantide' })] };
+  const r = controlerListe(l, { sources: [], domaines, zones: Z, paysAO: ['Sénégal', 'Côte d’Ivoire'], dejaVus: [], idRapport: 'r' });
+  const par = Object.fromEntries(r.opportunites.map((o) => [o.titre, [o.pays, o.zone]]));
+  assert.deepEqual(par['Idée 1'], ['Côte d’Ivoire', "Afrique de l'Ouest"]);
+  assert.deepEqual(par['Idée 2'], ['Sénégal', 'Sénégal']);
+  assert.deepEqual(par['Idée 3'], ['Plusieurs pays', "Afrique de l'Ouest"]);
+  assert.deepEqual(par['Idée 4'], ['Hors Afrique de l’Ouest', 'International']);
+  assert.deepEqual(par['Idée 5'], ['Hors Afrique de l’Ouest', 'Afrique centrale']);
+  assert.deepEqual(par['Idée 6'], ['Hors Afrique de l’Ouest', 'International']);
+  assert.equal(r.horsSenegal, 2);
+});
+test('consignes envoyées à Claude : quota IA et Afrique de l’Ouest', async () => {
+  const c = faux(complet());
+  await lancer(base(), c, { paysAO: ['Sénégal', 'Mali'], quotaIA: 3, quotaHorsSenegal: 4 });
+  const tout = JSON.stringify(c.appels);
+  assert.match(tout, /Au moins 3 des 10 opportunités doivent avoir ia = true/);
+  assert.match(tout, /Au moins 4 des 10 opportunités doivent se situer dans d'autres pays/);
+  assert.match(tout, /Ne te limite pas au Sénégal/);
+  assert.deepEqual(c.appels[2].output_config.format.schema.properties.opportunites.items.properties.pays.enum, ['Sénégal', 'Mali', 'Plusieurs pays', 'Hors Afrique de l’Ouest']);
+});

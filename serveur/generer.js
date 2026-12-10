@@ -22,7 +22,8 @@ try {
   await generer({
     db: getFirestore(initializeApp({ credential: cert(compte) })),
     client: new Anthropic({ apiKey: ANTHROPIC_API_KEY.trim(), maxRetries: 3 }),
-    domaines: [...ctx.window.BR_DATA.domaines], zones: [...ctx.window.BR_DATA.zones], force: FORCE === 'oui'
+    domaines: [...ctx.window.BR_DATA.domaines], zones: [...ctx.window.BR_DATA.zones], quotaIA: ctx.window.BR_CONFIG.quotaIA ?? 3, quotaHorsSenegal: ctx.window.BR_CONFIG.quotaHorsSenegal ?? 4,
+    paysAO: [...(ctx.window.BR_DATA.paysAO || [])], force: FORCE === 'oui'
   });
 } catch (e) {
   stop(e.status === 401 ? 'clé API Claude refusée : vérifiez ANTHROPIC_API_KEY.' : e.message);

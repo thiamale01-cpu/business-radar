@@ -19,6 +19,8 @@ window.BR_DATA = {
     'Énergie et solaire', 'Immobilier et construction', 'Commerce et distribution', 'Formation professionnelle',
     'Logistique et transport', 'Santé et services', 'Industrie et maintenance', 'Import-export'
   ],
+  // Pays d'Afrique de l'Ouest couverts (CEDEAO, UEMOA, Mauritanie)
+  paysAO: ['Sénégal', 'Côte d’Ivoire', 'Mali', 'Burkina Faso', 'Guinée', 'Bénin', 'Togo', 'Niger', 'Ghana', 'Nigeria', 'Mauritanie', 'Gambie', 'Guinée-Bissau', 'Cap-Vert', 'Liberia', 'Sierra Leone'],
   zones: ['Sénégal', "Afrique de l'Ouest", 'Afrique centrale', 'International (accessible depuis le Sénégal)'],
 
   /* ---------- Registre des sources (consultables et datées) ---------- */

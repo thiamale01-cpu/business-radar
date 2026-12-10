@@ -8,7 +8,7 @@
    la sécurité vient des règles Firestore + de l'authentification.
    ===================================================================== */
 window.BR_CONFIG = {
-  version: '2.3.0 – Phase 5',
+  version: '2.4.0 – Phase 5 + quota IA',
   mode: 'cloud',            // connexion obligatoire + données privées dans Firestore
   timezone: 'Africa/Dakar',
   schedule: [               // Affichage ; les vrais horaires sont dans .github/workflows
@@ -27,6 +27,8 @@ window.BR_CONFIG = {
   },
   // Notifications : clé publique (la clé privée est un secret GitHub, jamais ici)
   vapidPublicKey: 'BG_yvtsemTaMymlG9u4a-1KzbV5xrehLpDJd9n7ee4j1R00oVN1amhtfFXaM3KhsvSIC7rRpgwdrWjDS5kWmSjs',
+  quotaIA: 3,
+  quotaHorsSenegal: 4,      // minimum d'opportunités dans d'autres pays d'Afrique de l'Ouest               // minimum d'opportunités IA (IA au cœur de l'offre) sur 10 par rapport
   siteUrl: 'https://thiamale01-cpu.github.io/business-radar/',
   generateUrl: 'https://github.com/thiamale01-cpu/business-radar/actions/workflows/rapport.yml'
 };
