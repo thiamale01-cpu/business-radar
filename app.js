@@ -317,7 +317,7 @@
     const besoin = Math.max(0, p.inv - p.apport) + Math.max(0, -Math.min(0, ...proj.map((x) => x.cumul + p.inv)));
     const maxAbs = Math.max(1, ...proj.map((x) => Math.abs(x.cumul)));
     const W = 320, H = 150, mid = H / 2, bw = W / 12;
-    const bars = proj.map((x, i) => { const h = Math.abs(x.cumul) / maxAbs * (mid - 12); const y = x.cumul >= 0 ? mid - h : mid; return `<rect x="${i * bw + 3}" y="${y}" width="${bw - 6}" height="${Math.max(h, 1)}" rx="3" fill="${x.cumul >= 0 ? '#2E9E6B' : '#E8892B'}"/><text x="${i * bw + bw / 2}" y="${H - 1}" font-size="9" text-anchor="middle" fill="#5D6B82">${x.m}</text>`; }).join('');
+    const bars = proj.map((x, i) => { const h = Math.abs(x.cumul) / maxAbs * (mid - 12); const y = x.cumul >= 0 ? mid - h : mid; return `<rect x="${i * bw + 3}" y="${y}" width="${bw - 6}" height="${Math.max(h, 1)}" rx="3" fill="${x.cumul >= 0 ? '#4FD08A' : '#FF6B2C'}"/><text x="${i * bw + bw / 2}" y="${H - 1}" font-size="9" text-anchor="middle" fill="#A9B0D9">${x.m}</text>`; }).join('');
     sim.bp = `BUSINESS PLAN – ${sim.nom}\nScénario : ${SCEN[sim.scen][1]} (toutes les valeurs sont des hypothèses)\n\nInvestissement initial : ${Fin.fcfa(p.inv)}\nApport personnel : ${Fin.fcfa(p.apport)}\nBesoin de financement complémentaire estimé : ${Fin.fcfa(besoin)}\nCharges fixes mensuelles : ${Fin.fcfa(p.charges)}\nRevenu moyen par client et par mois : ${Fin.fcfa(p.prix)}\nCoût variable : ${p.cv} % du CA\n\nAnnée 1 – Chiffre d'affaires : ${Fin.fcfa(caAn)}\nAnnée 1 – Résultat : ${Fin.fcfa(resAn)}\nSeuil de rentabilité : ${seuil != null ? seuil + ' clients actifs' : '—'}\nRetour sur investissement : ${retour ? 'mois ' + retour.m : 'au-delà de 12 mois'}\n\nGénéré par Business Radar le ${new Date().toLocaleDateString('fr-FR')}.`;
     out.innerHTML = `<h3>Résultats – scénario ${SCEN[sim.scen][1].toLowerCase()}</h3><div class="results">
       <div class="res"><div class="l">Résultat au mois 12</div><div class="v ${m12.res >= 0 ? 'pos' : 'neg'}">${Fin.fcfa(m12.res)}</div></div>
@@ -327,7 +327,7 @@
       <div class="res"><div class="l">CA année 1</div><div class="v">${Fin.fcfa(caAn)}</div></div>
       <div class="res"><div class="l">Résultat année 1</div><div class="v ${resAn >= 0 ? 'pos' : 'neg'}">${Fin.fcfa(resAn)}</div></div></div>
       <div class="section-title">Trésorerie cumulée (mois 1 à 12)</div>
-      <svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Trésorerie cumulée"><line x1="0" x2="${W}" y1="${mid}" y2="${mid}" stroke="#C4CCD8"/>${bars}</svg>
+      <svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Trésorerie cumulée"><line x1="0" x2="${W}" y1="${mid}" y2="${mid}" stroke="rgba(169,176,217,.35)"/>${bars}</svg>
       <p class="muted small">Orange : encore en négatif · Vert : investissement remboursé. Prudent = 60 % des clients prévus, optimiste = 140 %.</p>
       ${p.inv > Store.settings().budgetMax ? '<div class="banner">⚠️ Investissement supérieur à votre budget maximum (' + Fin.fcfa(Store.settings().budgetMax) + ').</div>' : ''}
       <div class="btns"><button class="btn sec" id="btnCopyBP">📋 Copier le business plan</button>${sim.src ? '' : ''}</div>`;
@@ -618,7 +618,7 @@
     document.getElementById('btnBack').hidden = true;
     if (document.getElementById('loginForm')) return;
     view.innerHTML = `<div class="login">
-      <svg viewBox="0 0 32 32" class="login-logo" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="none" stroke="#0B1F3A" stroke-width="1.6"/><circle cx="16" cy="16" r="8" fill="none" stroke="#0B1F3A" stroke-width="1.6" opacity=".6"/><line x1="16" y1="16" x2="25" y2="7" stroke="#2E9E6B" stroke-width="2.2" stroke-linecap="round"/><circle cx="21" cy="12" r="1.8" fill="#2E9E6B"/><circle cx="10" cy="20" r="1.8" fill="#E8892B"/></svg>
+      <svg viewBox="0 0 32 32" class="login-logo" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="none" stroke="#7FA6FF" stroke-width="1.6"/><circle cx="16" cy="16" r="8" fill="none" stroke="#7FA6FF" stroke-width="1.6" opacity=".6"/><line x1="16" y1="16" x2="25" y2="7" stroke="#2E9E6B" stroke-width="2.2" stroke-linecap="round"/><circle cx="21" cy="12" r="1.8" fill="#2E9E6B"/><circle cx="10" cy="20" r="1.8" fill="#E8892B"/></svg>
       <h2>Accès privé</h2><p class="muted small">Connectez-vous avec le compte autorisé.</p>
       <form id="loginForm" class="card" novalidate>
         <label for="lg_email" style="margin-top:0">E-mail</label><input id="lg_email" name="email" type="email" autocomplete="username" inputmode="email" autocapitalize="off" required>
