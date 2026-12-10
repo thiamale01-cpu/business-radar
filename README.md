@@ -13,6 +13,8 @@ Application web mobile (PWA) de veille d'opportunités business, Sénégal et Af
 | store.js | Stockage des favoris, projets, journal |
 | finance.js | Calculs financiers |
 | app.js | Écrans et navigation |
+| pdf.js | Export d'un rapport en PDF, créé sur l'appareil |
+| jspdf.min.js | Bibliothèque jsPDF 4.2.1 (licence MIT, voir jspdf-LICENSE.txt) |
 | notif.js | Activation des notifications sur l'appareil |
 | sw.js | Fonctionnement hors ligne, réception des notifications |
 | serveur/ | Génération des rapports et envoi des notifications (lancés par GitHub, pas par l'app) |

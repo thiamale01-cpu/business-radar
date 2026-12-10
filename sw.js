@@ -1,8 +1,8 @@
 /* BUSINESS RADAR – Service worker : permet d'ouvrir l'app sans réseau.
    Changer CACHE à chaque mise à jour pour forcer le rafraîchissement. */
-const CACHE = 'business-radar-v6';
+const CACHE = 'business-radar-v7';
 const FILES = ['./', './index.html', './style.css', './config.js', './data.js', './store.js',
-  './finance.js', './firebase-bundle.js', './cloud.js', './notif.js', './app.js', './manifest.webmanifest', './icon-192.png', './apple-touch-icon.png'];
+  './finance.js', './firebase-bundle.js', './cloud.js', './notif.js', './pdf.js', './jspdf.min.js', './app.js', './manifest.webmanifest', './icon-192.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));

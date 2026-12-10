@@ -8,7 +8,7 @@
    la sécurité vient des règles Firestore + de l'authentification.
    ===================================================================== */
 window.BR_CONFIG = {
-  version: '2.4.0 – Phase 5 + quota IA',
+  version: '2.5.0 – Export PDF',
   mode: 'cloud',            // connexion obligatoire + données privées dans Firestore
   timezone: 'Africa/Dakar',
   schedule: [               // Affichage ; les vrais horaires sont dans .github/workflows

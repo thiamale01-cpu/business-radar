@@ -223,6 +223,7 @@
       <a class="btn sec" href="#/tendances">Toutes les tendances</a>
       <div class="section-title">Top 3 – ${esc(r.titre)}</div>
       ${r.top3.map(getOpp).map((o, i) => oppCard(o, i + 1)).join('')}
+      <button class="btn sec" data-pdf="${esc(r.id)}">📄 Exporter ce rapport en PDF</button>
       <div class="section-title">Mon portefeuille de projets</div>
       <a class="card" href="#/projets" style="display:block;text-decoration:none;color:inherit">${projets.length ? `<div class="pipeline">${Store.STATUTS.map((s) => { const n = projets.filter((p) => p.statut === s).length; return `<div class="${n ? 'on' : ''}"><b>${n}</b><span>${esc(s)}</span></div>`; }).join('')}</div>` : '<span class="muted small">Aucun projet. Ajoutez une opportunité à vos projets pour la suivre.</span>'}</a>
       ${isStandalone() ? '' : `<div class="card warn" style="margin-top:12px"><b>📲 Installer sur l'iPhone</b><p class="small" style="margin:6px 0 0">Dans Safari : <b>Partager</b> › <b>Sur l'écran d'accueil</b> › <b>Ajouter</b>. Disponible une fois l'application en ligne (phase 2).</p></div>`}`;
@@ -441,7 +442,7 @@
       if (!r) return '<div class="empty">Rapport introuvable.</div>';
       return `<div class="card"><h2>${esc(r.titre)}</h2><div class="muted small">${esc(fmtDate(r.date, true))}</div>${r.demo ? tag('Démonstration', 'o') : ''}</div>
         ${sorted(r).map((o, i) => oppCard(o, i + 1, idx)).join('')}
-        <div class="btns"><button class="btn sec" data-exportreport="${esc(r.id)}">⇩ Télécharger ce rapport</button><button class="btn sec" data-copyreport="${esc(r.id)}">📋 Copier ce rapport</button></div>`;
+        <div class="btns"><button class="btn" data-pdf="${esc(r.id)}">📄 Exporter en PDF</button><button class="btn sec" data-exportreport="${esc(r.id)}">⇩ Télécharger ce rapport</button><button class="btn sec" data-copyreport="${esc(r.id)}">📋 Copier ce rapport</button></div>`;
     }
     return `<p class="muted small">Les opportunités déjà présentées sont détectées automatiquement.</p>
       ${DATA.reports.map((r, idx) => { const s = sorted(r); const dup = r.opportunites.filter((o) => dejaPresentee(o, idx)).length; return `<a class="card opp" href="#/historique/${enc(r.id)}" style="display:block"><div class="row between"><b>${esc(r.titre)}</b>${idx === 0 ? tag('Dernier', 'g') : ''}</div>
@@ -502,6 +503,7 @@
     const tab = TAB_OF[name] || (['accueil', 'opportunites', 'simulateur', 'projets'].includes(name) ? name : 'plus');
     document.querySelectorAll('.tabbar a').forEach((a) => a.classList.toggle('active', a.dataset.tab === tab));
     if (name === 'simulateur') renderSim();
+    if (name === 'accueil' || name === 'historique') window.RapportPDF.charger().catch(() => {});   // prêt avant l'appui (iPhone)
     if (name === 'sources' && parts[1]) { const el = document.getElementById('src-' + parts[1]); if (el) { el.scrollIntoView(); return; } }
     window.scrollTo(0, 0);
   }
@@ -538,6 +540,13 @@
     if (t.id === 'btnCopyBP') { copy(sim.bp, 'Business plan copié'); return; }
     if (t.id === 'btnExport') { download(Store.exportAll(), 'business-radar-sauvegarde-' + new Date().toISOString().slice(0, 10) + '.json'); Store.markExport(); Store.log('info', 'Sauvegarde téléchargée.'); return; }
     if (t.id === 'btnCopyExport') { if (await copy(JSON.stringify(Store.exportAll()), 'Sauvegarde copiée : collez-la dans une note ou un e-mail')) { Store.markExport(); route(); } return; }
+    if (ds.pdf) {
+      const r = DATA.reports.find((x) => x.id === ds.pdf); if (!r) return;
+      t.disabled = true;
+      try { const res = await window.RapportPDF.exporter(r, DATA.sources); if (res === 'telecharge') toast('PDF créé'); Store.log('info', 'Rapport exporté en PDF : ' + r.titre); }
+      catch (err) { Store.log('error', 'Export PDF : ' + err.message); toast('Export PDF impossible : ' + err.message, true); }
+      t.disabled = false; return;
+    }
     if (ds.exportreport) { const r = DATA.reports.find((x) => x.id === ds.exportreport); download(r, 'rapport-' + r.id + '.json'); return; }
     if (ds.copyreport) { const r = DATA.reports.find((x) => x.id === ds.copyreport); copy(JSON.stringify(r, null, 2), 'Rapport copié'); return; }
     if (t.id === 'btnReset') { if (await ask(Store.isCloud() ? 'Effacer définitivement favoris, projets et réglages, sur cet appareil ET dans le cloud ?' : 'Effacer définitivement favoris, projets et journal sur cet appareil ?', 'Effacer')) { try { await Store.reset(); toast('Données effacées'); } catch (err) { toast('Effacement cloud impossible : ' + err.message, true); } route(); } return; }
