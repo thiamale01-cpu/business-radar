@@ -8,7 +8,6 @@ window.RapportPDF = (function () {
   const NATURE = { fait: 'Fait sourcé', estimation: 'Estimation', hypothese: 'Hypothèse', 'a-confirmer': 'À confirmer' };
   const SCORES = { demande: ['Demande du marché', 25], rentabilite: ['Rentabilité', 20], facilite: ['Facilité de lancement', 15], concurrence: ['Concurrence (15 = faible)', 15], croissance: ['Potentiel de croissance', 15], adequation: ['Adéquation avec vos moyens', 10] };
   const IA_DOM = 'Intelligence artificielle et automatisation';
-  const C = { bleu: [11, 31, 58], vert: [46, 158, 107], orange: [200, 110, 30], gris: [100, 110, 125], texte: [25, 30, 40], filet: [220, 225, 232] };
 
   const total = (o) => Object.values(o.scores || {}).reduce((a, b) => a + (Number(b) || 0), 0);
   const isIA = (o) => o.ia === true || (o.ia === undefined && (o.domaine === IA_DOM || o.domaine2 === IA_DOM));
@@ -20,121 +19,214 @@ window.RapportPDF = (function () {
   const fcfa = (n) => Number.isFinite(n) ? Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' FCFA' : '—';
   const dateFr = (iso, h) => new Date(iso).toLocaleString('fr-FR', Object.assign({ timeZone: 'Africa/Dakar', day: 'numeric', month: 'long', year: 'numeric' }, h ? { hour: '2-digit', minute: '2-digit' } : {}));
 
+  /* Palette « afrofuturiste » : nuit indigo, bleu électrique, terre cuite, ocre, sable */
+  const P = { nuit: [14, 20, 64], indigo: [28, 38, 110], bleu: [52, 110, 255], terre: [226, 88, 34], ocre: [232, 163, 61],
+    sable: [251, 246, 238], carte: [255, 252, 247], vert: [32, 150, 105], texte: [30, 28, 40], gris: [110, 104, 120], filet: [234, 224, 208] };
+  const tonScore = (n) => n >= 75 ? P.vert : n >= 60 ? P.ocre : P.terre;
+
   function construire(r, toutesSources) {
     const { jsPDF } = window.jspdf;
     const doc = new jsPDF({ unit: 'mm', format: 'a4' });
-    const L = 15, W = 180, BAS = 282;
+    const L = 15, W = 180, BAS = 278;
     let y = 15;
+    const fill = (c) => doc.setFillColor(...c), draw = (c) => doc.setDrawColor(...c), ink = (c) => doc.setTextColor(...c);
+    const police = (t, g) => { doc.setFont('helvetica', g === true ? 'bold' : g || 'normal'); doc.setFontSize(t); };
+    const hLigne = (t) => t * 0.42;
+    const lignes = (s, t, larg, g) => { police(t, g); return doc.splitTextToSize(net(s), larg); };
 
-    const couleur = (c) => doc.setTextColor(...c);
-    const place = (h) => { if (y + h > BAS) { doc.addPage(); y = 15; } };
+    /* Motif tissé : chevrons et losanges qui rappellent les vanneries et le kente */
+    function tissage(x, yy, larg, h, palette) {
+      const pas = h * 1.6; let i = 0;
+      for (let xx = x; xx < x + larg - 0.1; xx += pas, i++) {
+        fill(palette[i % palette.length]);
+        doc.triangle(xx, yy + h, xx + pas / 2, yy, xx + pas, yy + h, 'F');
+        fill(palette[(i + 1) % palette.length]);
+        doc.triangle(xx + pas / 2, yy, xx + pas, yy + h, xx + pas * 1.5 > x + larg ? x + larg : xx + pas * 1.5, yy, 'F');
+      }
+    }
+    function fond() { fill(P.sable); doc.rect(0, 0, 210, 297, 'F'); }
+    function nouvellePage(titreBande) {
+      doc.addPage(); fond();
+      fill(P.nuit); doc.rect(0, 0, 210, 12, 'F'); tissage(0, 12, 210, 2.2, [P.terre, P.ocre, P.bleu, P.ocre]);
+      police(8.5, true); ink([255, 255, 255]); doc.text('BUSINESS RADAR', L, 7.8);
+      police(8.5); ink([200, 205, 235]); if (titreBande) doc.text(net(titreBande).slice(0, 90), L + W, 7.8, { align: 'right' });
+      y = 22;
+    }
+    const place = (h) => { if (y + h > BAS) nouvellePage(r.titre); };
     function texte(s, o = {}) {
-      const taille = o.taille || 10, x = L + (o.retrait || 0), larg = W - (o.retrait || 0);
-      doc.setFont('helvetica', o.gras ? 'bold' : o.italique ? 'italic' : 'normal'); doc.setFontSize(taille); couleur(o.couleur || C.texte);
-      const lignes = doc.splitTextToSize(net(s), larg), h = taille * 0.42;
-      for (const l of lignes) { place(h); doc.text(l, x, y + h * 0.8); y += h; }
+      const t = o.taille || 10, x = L + (o.retrait || 0), larg = W - (o.retrait || 0);
+      const ls = lignes(s, t, larg, o.gras ? true : o.italique ? 'italic' : 'normal'); ink(o.couleur || P.texte);
+      for (const l of ls) { place(hLigne(t)); doc.text(l, x, y + hLigne(t) * 0.8); y += hLigne(t); }
       y += o.apres ?? 1.2;
     }
-    const titre = (s) => { place(14); y += 3; texte(s, { gras: true, taille: 13, couleur: C.bleu, apres: 0.5 }); doc.setDrawColor(...C.filet); doc.line(L, y, L + W, y); y += 3; };
-    const sousTitre = (s) => { place(10); y += 1; texte(s, { gras: true, taille: 10.5, couleur: C.bleu, apres: 0.8 }); };
+    function pastille(lib, x, yy, c, clair) {
+      police(7, true); const w = doc.getTextWidth(net(lib)) + 4;
+      fill(c); doc.roundedRect(x, yy, w, 4.6, 2.3, 2.3, 'F'); ink(clair ? P.texte : [255, 255, 255]); doc.text(net(lib), x + 2, yy + 3.2);
+      return w + 1.5;
+    }
+    function titre(s) {
+      place(16); y += 3;
+      fill(P.terre); doc.triangle(L, y + 2.6, L + 2.6, y, L + 5.2, y + 2.6, 'F'); doc.triangle(L, y + 2.6, L + 2.6, y + 5.2, L + 5.2, y + 2.6, 'F');
+      police(13.5, true); ink(P.nuit); doc.text(net(s), L + 8, y + 4.3);
+      y += 7; tissage(L, y, 34, 1.4, [P.terre, P.ocre, P.bleu]); y += 5;
+    }
+    function sousTitre(s) { place(10); y += 1.5; fill(P.ocre); doc.rect(L, y + 0.6, 1.2, 3.6, 'F'); police(10.5, true); ink(P.indigo); doc.text(net(s), L + 3.5, y + 3.7); y += 6.5; }
     const puce = (s, o = {}) => texte('• ' + s, Object.assign({ retrait: 3 }, o));
     const nat = (x) => x && x.nature ? ` (${NATURE[x.nature] || x.nature}${x.source ? ', ' + x.source : ''})` : '';
+    function radar(cx, cy, rr) {
+      draw([255, 255, 255]); doc.setLineWidth(0.5);
+      [1, 0.66, 0.33].forEach((k) => doc.circle(cx, cy, rr * k, 'S'));
+      draw(P.ocre); doc.setLineWidth(0.9); doc.line(cx, cy, cx + rr * 0.72, cy - rr * 0.72);
+      fill(P.terre); doc.circle(cx + rr * 0.42, cy - rr * 0.42, 1.1, 'F'); fill(P.bleu); doc.circle(cx - rr * 0.45, cy + rr * 0.3, 0.9, 'F');
+      doc.setLineWidth(0.2);
+    }
 
-    /* ---------- En-tête ---------- */
-    doc.setFillColor(...C.bleu); doc.rect(0, 0, 210, 24, 'F');
-    doc.setFont('helvetica', 'bold'); doc.setFontSize(16); doc.setTextColor(255, 255, 255); doc.text('BUSINESS RADAR', L, 11);
-    doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.text(net(r.titre || 'Rapport'), L, 18);
-    y = 30;
-    texte(`Rapport du ${dateFr(r.date, true)} (heure de Dakar) · exporté le ${dateFr(new Date().toISOString(), true)}`, { taille: 9, couleur: C.gris });
+    /* ---------- Couverture ---------- */
+    fond();
+    fill(P.nuit); doc.rect(0, 0, 210, 70, 'F');
+    fill(P.indigo); doc.circle(185, 8, 48, 'F');                         // halo
+    fill([40, 60, 170]); doc.circle(196, 2, 26, 'F');
+    tissage(0, 70, 210, 4, [P.terre, P.ocre, P.bleu, P.ocre]);
+    radar(L + 9, 22, 9);
+    police(22, true); ink([255, 255, 255]); doc.text('BUSINESS RADAR', L + 23, 24.5);
+    police(9.5); ink(P.ocre); doc.text(net('Opportunités d’affaires · Sénégal et Afrique de l’Ouest'), L + 23, 31);
+    police(16, true); ink([255, 255, 255]); doc.text(lignes(r.titre || 'Rapport', 16, 150, true).slice(0, 2), L, 47);
+    police(9); ink([200, 205, 235]); doc.text(net(`${dateFr(r.date, true)} (heure de Dakar) · exporté le ${dateFr(new Date().toISOString())}`), L, 63);
+    y = 84;
+
     const opps = (r.opportunites || []).slice().sort((a, b) => total(b) - total(a));
     const nIA = opps.filter(isIA).length, nAO = opps.filter((o) => o.zone && o.zone !== 'Sénégal' && /Ouest/.test(o.zone)).length;
-    texte(`${opps.length} opportunités · ${nIA} opportunité(s) IA · ${nAO} en Afrique de l'Ouest hors Sénégal${r.modele ? ' · produit par ' + r.modele : ''}`, { taille: 9, couleur: C.gris, apres: 3 });
-    texte(r.demo ? 'Rapport de démonstration : les opportunités sont des idées non vérifiées.'
-      : "Règle : une idée générée par l'IA n'est jamais présentée comme vérifiée. Seuls les éléments marqués « Fait sourcé » s'appuient sur une source listée en fin de document. Les montants sont des hypothèses à confirmer sur le terrain.",
-    { taille: 9, italique: true, couleur: C.orange, apres: 2 });
+    const kpis = [[opps.length, 'opportunités', P.nuit], [nIA, 'opportunités IA', P.bleu], [nAO, 'hors Sénégal (Afrique de l’Ouest)', P.terre], [opps[0] ? total(opps[0]) + '/100' : '—', 'meilleur score', P.vert]];
+    const tw = (W - 9) / 4;
+    kpis.forEach(([v, lib, c], i) => {
+      const x = L + i * (tw + 3);
+      fill(P.carte); draw(P.filet); doc.roundedRect(x, y, tw, 21, 3, 3, 'FD');
+      fill(c); doc.roundedRect(x, y, tw, 2.2, 1, 1, 'F');
+      police(17, true); ink(c); doc.text(String(v), x + 4, y + 11.5);
+      police(7.5); ink(P.gris); doc.text(lignes(lib, 7.5, tw - 7).slice(0, 2), x + 4, y + 16);
+    });
+    y += 27;
+    const avert = r.demo ? 'Rapport de démonstration : les opportunités sont des idées non vérifiées.'
+      : "Une idée générée par l'IA n'est jamais présentée comme vérifiée. Seuls les éléments marqués « Fait sourcé » s'appuient sur une source listée en fin de document. Les montants sont des hypothèses à confirmer sur le terrain.";
+    const la = lignes(avert, 8.8, W - 12, 'italic'), ha = la.length * hLigne(8.8) + 6;
+    fill([253, 236, 214]); doc.roundedRect(L, y, W, ha, 2.5, 2.5, 'F'); fill(P.terre); doc.rect(L, y, 1.6, ha, 'F');
+    police(8.8, 'italic'); ink([150, 70, 20]); doc.text(la, L + 6, y + 4.6); y += ha + 4;
 
-    /* ---------- Classement ---------- */
+    /* ---------- Classement : une carte par opportunité ---------- */
     titre('Classement des opportunités');
     opps.forEach((o, i) => {
-      place(16);
-      const top = (r.top3 || []).includes(o.id);
-      texte(`${i + 1}. ${o.titre}  —  ${total(o)}/100${top ? '  ·  Top 3' : ''}`, { gras: true, apres: 0.4 });
-      texte([isIA(o) ? 'IA' : '', o.domaine, lieu(o), VERIF[o.verification] || '', CONF[o.confiance] || ''].filter(Boolean).join(' · '), { taille: 8.5, couleur: isIA(o) ? C.vert : C.gris, retrait: 4, apres: 0.4 });
-      if (o.resume) texte(o.resume, { taille: 9, retrait: 4, apres: 2 });
+      const n = total(o), top = (r.top3 || []).includes(o.id);
+      const lt = lignes(o.titre, 10.5, W - 40, true), lr = o.resume ? lignes(o.resume, 8.8, W - 22) : [];
+      const h = 6 + lt.length * hLigne(10.5) + 7 + lr.length * hLigne(8.8) + 3;
+      place(h + 3);
+      fill(P.carte); draw(P.filet); doc.roundedRect(L, y, W, h, 3, 3, 'FD');
+      fill(tonScore(n)); doc.roundedRect(L, y, 2.2, h, 1, 1, 'F');
+      fill(top ? P.terre : P.nuit); doc.circle(L + 9, y + 7, 4, 'F'); police(9.5, true); ink([255, 255, 255]); doc.text(String(i + 1), L + 9, y + 8.3, { align: 'center' });
+      police(15, true); ink(tonScore(n)); doc.text(String(n), L + W - 12, y + 9, { align: 'right' }); police(7); ink(P.gris); doc.text('/100', L + W - 11.5, y + 9);
+      fill(P.filet); doc.roundedRect(L + W - 26, y + 11.5, 22, 1.6, 0.8, 0.8, 'F'); fill(tonScore(n)); doc.roundedRect(L + W - 26, y + 11.5, 22 * Math.min(n, 100) / 100, 1.6, 0.8, 0.8, 'F');
+      police(10.5, true); ink(P.nuit); doc.text(lt, L + 16, y + 6.5);
+      let yy = y + 5 + lt.length * hLigne(10.5) + 0.6, x = L + 16;
+      if (top) x += pastille('Top 3', x, yy, P.terre);
+      if (isIA(o)) x += pastille('IA', x, yy, P.bleu);
+      x += pastille(lieu(o) || '', x, yy, P.ocre, true);
+      x += pastille(o.domaine, x, yy, P.filet, true);
+      x += pastille(o.verification === 'idee-ia' ? 'Non vérifiée' : (VERIF[o.verification] || ''), x, yy, o.verification === 'idee-ia' ? [253, 222, 200] : [210, 236, 224], true);
+      if (lr.length) { police(8.8); ink(P.texte); doc.text(lr, L + 16, yy + 9.2); }
+      y += h + 3;
     });
 
     /* ---------- Tendances ---------- */
     if ((r.tendances || []).length) {
       titre('Tendances');
-      r.tendances.forEach((t) => { texte(t.titre, { gras: true, apres: 0.3 }); texte(t.texte + nat(t), { taille: 9, retrait: 3, apres: 2 }); });
+      r.tendances.forEach((t) => { texte(t.titre, { gras: true, couleur: P.indigo, apres: 0.3 }); texte(t.texte + nat(t), { taille: 9, retrait: 3, apres: 2.5 }); });
     }
 
     /* ---------- Fiches détaillées ---------- */
     opps.filter((o) => o.detail).forEach((o) => {
-      const d = o.detail;
-      doc.addPage(); y = 15;
-      titre(`${o.titre} (${total(o)}/100)`);
-      texte([isIA(o) ? 'Opportunité IA' : '', o.domaine, lieu(o), VERIF[o.verification], CONF[o.confiance]].filter(Boolean).join(' · '), { taille: 9, couleur: C.gris, apres: 2 });
-      if (o.resume) texte(o.resume, { apres: 2 });
+      const d = o.detail, n = total(o);
+      nouvellePage(o.titre);
+      const lt = lignes(o.titre, 15, W - 34, true), hh = lt.length * hLigne(15) + 16;
+      fill(P.nuit); doc.roundedRect(L, y, W, hh, 4, 4, 'F'); tissage(L + 4, y + hh - 3.5, W - 8, 1.6, [P.terre, P.ocre, P.bleu]);
+      police(15, true); ink([255, 255, 255]); doc.text(lt, L + 6, y + 8);
+      police(22, true); ink(P.ocre); doc.text(String(n), L + W - 8, y + 12, { align: 'right' });
+      police(8); ink([200, 205, 235]); doc.text(net([isIA(o) ? 'Opportunité IA' : '', o.domaine, lieu(o)].filter(Boolean).join(' · ')), L + 6, y + hh - 6.5);
+      y += hh + 4;
+      let x = L; x += pastille(VERIF[o.verification] || '', x, y, o.verification === 'idee-ia' ? [253, 222, 200] : [210, 236, 224], true); pastille(CONF[o.confiance] || '', x, y, P.filet, true); y += 8;
+      if (o.resume) texte(o.resume, { apres: 3 });
+
       sousTitre('Score détaillé');
       Object.entries(SCORES).forEach(([k, [lib, max]]) => {
-        texte(`${lib} : ${o.scores?.[k] ?? 0}/${max}`, { gras: true, taille: 9, retrait: 3, apres: 0.2 });
-        if (o.justifications?.[k]) texte(o.justifications[k], { taille: 8.5, retrait: 6, apres: 1 });
+        const v = o.scores?.[k] ?? 0; place(12);
+        police(8.8, true); ink(P.texte); doc.text(net(lib), L + 3, y + 3); doc.text(`${v}/${max}`, L + W, y + 3, { align: 'right' });
+        fill(P.filet); doc.roundedRect(L + 62, y + 0.9, W - 76, 2.4, 1.2, 1.2, 'F'); fill(tonScore(v / max * 100)); doc.roundedRect(L + 62, y + 0.9, (W - 76) * v / max, 2.4, 1.2, 1.2, 'F');
+        y += 5; if (o.justifications?.[k]) texte(o.justifications[k], { taille: 8.3, couleur: P.gris, retrait: 3, apres: 1.6 });
       });
-      if (d.besoin) { sousTitre('Besoin'); texte(d.besoin, { taille: 9.5 }); }
+      if (d.besoin) { sousTitre('Le besoin'); texte(d.besoin, { taille: 9.5 }); }
       if ((d.clients || []).length) { sousTitre('Clients cibles'); d.clients.forEach((c) => puce(c, { taille: 9.5 })); }
       if ((d.concurrence || []).length) { sousTitre('Concurrence'); d.concurrence.forEach((c) => puce(c, { taille: 9.5 })); }
       if (d.positionnement) { sousTitre('Positionnement'); texte(d.positionnement, { taille: 9.5 }); }
       if ((d.prix || []).length) { sousTitre('Offre et prix'); d.prix.forEach((p) => puce(`${p.offre} : ${p.prix}${nat(p)}`, { taille: 9.5 })); }
-      if (d.modele) texte(d.modele, { taille: 9, italique: true });
+      if (d.modele) texte(d.modele, { taille: 9, italique: true, couleur: P.gris });
 
       if (d.hypotheses && window.Fin) {
-        sousTitre('Chiffres clés (hypothèses mensuelles)');
-        texte(`Investissement de départ : ${fcfa(Fin.sum(d.investissement))} · charges fixes : ${fcfa(Fin.sum(d.charges))} par mois · ${d.hypotheses.libellePanier || 'revenu moyen par client'} : ${fcfa(d.hypotheses.panier)}`, { taille: 9.5 });
-        [['prudent', 'Prudent'], ['realiste', 'Réaliste'], ['optimiste', 'Optimiste']].forEach(([k, lib]) => {
-          const s = Fin.scenario(d, k);
-          puce(`${lib} : ${s.clients} client(s), CA ${fcfa(s.ca)}, résultat ${fcfa(s.resultat)}${s.roiMois ? ', retour sur investissement en ' + Math.ceil(s.roiMois) + ' mois' : ', pas de retour sur investissement'}`, { taille: 9.5 });
+        place(48); sousTitre('Chiffres clés (hypothèses mensuelles)');
+        texte(`Investissement : ${fcfa(Fin.sum(d.investissement))} · charges fixes : ${fcfa(Fin.sum(d.charges))}/mois · ${d.hypotheses.libellePanier || 'revenu moyen par client'} : ${fcfa(d.hypotheses.panier)}`, { taille: 9 });
+        place(30); const cw = (W - 6) / 3;
+        [['prudent', 'Prudent', P.terre], ['realiste', 'Réaliste', P.ocre], ['optimiste', 'Optimiste', P.vert]].forEach(([k, lib, c], i) => {
+          const s = Fin.scenario(d, k), x0 = L + i * (cw + 3);
+          fill(P.carte); draw(P.filet); doc.roundedRect(x0, y, cw, 25, 3, 3, 'FD'); fill(c); doc.roundedRect(x0, y, cw, 2, 1, 1, 'F');
+          police(8, true); ink(c); doc.text(lib.toUpperCase(), x0 + 4, y + 7);
+          police(12, true); ink(s.resultat >= 0 ? P.nuit : P.terre); doc.text(net(fcfa(s.resultat)), x0 + 4, y + 13.5);
+          police(7.3); ink(P.gris);
+          doc.text(net(`résultat/mois · ${s.clients} client(s)`), x0 + 4, y + 18);
+          doc.text(net(s.roiMois ? `retour en ${Math.ceil(s.roiMois)} mois` : 'pas de retour sur investissement'), x0 + 4, y + 22);
         });
+        y += 29;
         const s = Fin.scenario(d, 'realiste');
-        if (s.seuilClients) texte(`Seuil de rentabilité : environ ${s.seuilClients} client(s) actif(s) par mois.`, { taille: 9.5 });
-        texte('Détail de l’investissement :', { taille: 9, gras: true, apres: 0.3 });
-        (d.investissement || []).forEach((p) => puce(`${p.poste} : ${fcfa(p.montant)}${nat(p)}`, { taille: 9 }));
-        texte('Charges fixes mensuelles :', { taille: 9, gras: true, apres: 0.3 });
-        (d.charges || []).forEach((p) => puce(`${p.poste} : ${fcfa(p.montant)}${nat(p)}`, { taille: 9 }));
+        if (s.seuilClients) texte(`Seuil de rentabilité : environ ${s.seuilClients} client(s) actif(s) par mois.`, { taille: 9, gras: true, couleur: P.indigo });
+        texte('Investissement de départ', { taille: 9, gras: true, apres: 0.3 });
+        (d.investissement || []).forEach((p) => puce(`${p.poste} : ${fcfa(p.montant)}${nat(p)}`, { taille: 8.8 }));
+        texte('Charges fixes mensuelles', { taille: 9, gras: true, apres: 0.3 });
+        (d.charges || []).forEach((p) => puce(`${p.poste} : ${fcfa(p.montant)}${nat(p)}`, { taille: 8.8 }));
       }
-      if ((d.informations || []).length) { sousTitre('Ce qui est établi et ce qui reste à confirmer'); d.informations.forEach((x) => puce(x.texte + nat(x), { taille: 9.5 })); }
-      if ((d.risques || []).length) { sousTitre('Risques'); d.risques.forEach((x) => puce(`${x.type} (probabilité ${x.p}/3, impact ${x.i}/3) : ${x.desc} Parade : ${x.mitigation}`, { taille: 9.5 })); }
-      if ((d.plan || []).length) { sousTitre('Plan de lancement'); d.plan.forEach((x) => puce(`${x.quand} : ${x.action}`, { taille: 9.5 })); }
+      if ((d.informations || []).length) { sousTitre('Établi / à confirmer'); d.informations.forEach((x) => puce(x.texte + nat(x), { taille: 9.3 })); }
+      if ((d.risques || []).length) { sousTitre('Risques'); d.risques.forEach((x) => puce(`${x.type} (probabilité ${x.p}/3, impact ${x.i}/3) : ${x.desc} Parade : ${x.mitigation}`, { taille: 9.3 })); }
+      if ((d.plan || []).length) {
+        sousTitre('Plan de lancement');
+        d.plan.forEach((x, i) => {
+          const lp = lignes(x.action, 9.3, W - 48), h = Math.max(lp.length * hLigne(9.3), 5) + 2; place(h + 1);
+          fill(i % 2 ? P.ocre : P.terre); doc.circle(L + 3, y + 2.4, 1.6, 'F');
+          if (i < d.plan.length - 1) { draw(P.filet); doc.setLineWidth(0.6); doc.line(L + 3, y + 4.2, L + 3, y + h + 1); doc.setLineWidth(0.2); }
+          police(8.8, true); ink(P.indigo); doc.text(net(x.quand), L + 8, y + 3.4);
+          police(9.3); ink(P.texte); doc.text(lp, L + 44, y + 3.4); y += h + 1;
+        });
+      }
       if (d.test) { sousTitre('Test de marché'); texte(d.test, { taille: 9.5 }); }
       if ((d.competences || []).length) { sousTitre('Compétences à mobiliser'); texte(d.competences.join(' · '), { taille: 9.5 }); }
-      if (d.cdi) { sousTitre('Organisation en gardant votre emploi'); texte(d.cdi, { taille: 9.5 }); }
+      if (d.cdi) { sousTitre('En gardant votre emploi'); texte(d.cdi, { taille: 9.5 }); }
       if ((o.preuves || []).length) { sousTitre('Preuves citées'); o.preuves.forEach((p) => puce(`${p.texte} (${p.source})`, { taille: 9 })); }
     });
 
     /* ---------- Sources ---------- */
     const utilisees = new Set(JSON.stringify(r).match(/"source":"([^"]+)"/g)?.map((m) => m.slice(10, -1)) || []);
-    (r.opportunites || []).forEach((o) => (o.preuves || []).forEach((p) => utilisees.add(p.source)));
     const sources = (r.sources && r.sources.length ? r.sources : (toutesSources || []).filter((s) => utilisees.has(s.id)));
     if (sources.length) {
-      doc.addPage(); y = 15;
+      nouvellePage('Sources');
       titre('Sources');
       sources.forEach((s) => {
-        texte(`[${s.id}] ${s.editeur || ''} — ${s.titre || ''}`, { gras: true, taille: 9, apres: 0.3 });
-        texte(`Publiée : ${s.datePublication || 'non datée'} · consultée : ${s.dateConsultation || '—'}${s.fiabilite ? ' · fiabilité ' + s.fiabilite : ''}`, { taille: 8.5, couleur: C.gris, retrait: 3, apres: 0.3 });
-        if (s.url) {
-          place(5); doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); couleur([30, 90, 200]);
-          const u = doc.splitTextToSize(net(s.url), W - 3)[0];
-          doc.textWithLink(u, L + 3, y + 3, { url: s.url }); y += 5.5;
-        }
+        texte(`[${s.id}] ${s.editeur || ''} — ${s.titre || ''}`, { gras: true, taille: 9, couleur: P.indigo, apres: 0.3 });
+        texte(`Publiée : ${s.datePublication || 'non datée'} · consultée : ${s.dateConsultation || '—'}${s.fiabilite ? ' · fiabilité ' + s.fiabilite : ''}`, { taille: 8.3, couleur: P.gris, retrait: 3, apres: 0.3 });
+        if (s.url) { place(5); police(8.3); ink(P.bleu); doc.textWithLink(doc.splitTextToSize(net(s.url), W - 3)[0], L + 3, y + 3, { url: s.url }); y += 5.5; }
       });
     }
 
     /* ---------- Pied de page ---------- */
-    const n = doc.getNumberOfPages();
-    for (let i = 1; i <= n; i++) {
-      doc.setPage(i); doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); couleur(C.gris);
-      doc.text(net(`Business Radar · ${r.titre || ''} · document personnel, hypothèses à vérifier`), L, 291);
-      doc.text(`${i} / ${n}`, L + W, 291, { align: 'right' });
+    const nb = doc.getNumberOfPages();
+    for (let i = 1; i <= nb; i++) {
+      doc.setPage(i);
+      tissage(0, 287, 210, 1.6, [P.terre, P.ocre, P.bleu, P.ocre]);
+      police(7.3); ink(P.gris); doc.text(net(`Business Radar · ${r.titre || ''} · document personnel, hypothèses à vérifier`), L, 293);
+      doc.text(`${i} / ${nb}`, L + W, 293, { align: 'right' });
     }
     return doc;
   }
