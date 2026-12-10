@@ -34,23 +34,27 @@ window.RapportPDF = (function () {
     const hLigne = (t) => t * 0.42;
     const lignes = (s, t, larg, g) => { police(t, g); return doc.splitTextToSize(net(s), larg); };
 
-    /* Motif tissé : chevrons et losanges qui rappellent les vanneries et le kente */
-    function tissage(x, yy, larg, h, palette) {
-      const pas = h * 1.6; let i = 0;
-      for (let xx = x; xx < x + larg - 0.1; xx += pas, i++) {
-        fill(palette[i % palette.length]);
-        doc.triangle(xx, yy + h, xx + pas / 2, yy, xx + pas, yy + h, 'F');
-        fill(palette[(i + 1) % palette.length]);
-        doc.triangle(xx + pas / 2, yy, xx + pas, yy + h, xx + pas * 1.5 > x + larg ? x + larg : xx + pas * 1.5, yy, 'F');
+    /* Bande de pagne tissé manjak : jaune, rouge, vert, écru, avec motifs (losange, damier, zigzag, point) */
+    const MJ = { jaune: [244, 196, 48], rouge: [200, 16, 46], vert: [0, 133, 63], ecru: [245, 239, 224], nuit: [10, 14, 42] };
+    function tissage(x, yy, larg, h) {
+      const w = h * 1.6, fin = x + larg; let i = 0;
+            for (let xx = x; xx < fin - 0.05; xx += w + h * 0.18, i++) {
+        const bw = Math.min(w, fin - xx), cx = xx + bw / 2, cy = yy + h / 2, k = i % 4;
+        fill([MJ.jaune, MJ.rouge, MJ.vert, MJ.ecru][k]); doc.rect(xx, yy, bw, h, 'F');
+        if (bw < w * 0.6) continue;
+        if (k === 0) { fill(MJ.nuit); doc.triangle(cx - h * 0.32, cy, cx, cy - h * 0.38, cx + h * 0.32, cy, 'F'); doc.triangle(cx - h * 0.32, cy, cx, cy + h * 0.38, cx + h * 0.32, cy, 'F'); }
+        if (k === 1) { fill(MJ.ecru); const c = h * 0.18; [[-0.5, -0.25], [0.3, -0.25], [-0.1, 0.12]].forEach(([dx, dy]) => doc.rect(cx + dx * w * 0.6, cy + dy * h, c, c, 'F')); }
+        if (k === 2) { draw(MJ.jaune); doc.setLineWidth(h * 0.12); doc.lines([[bw * 0.25, -h * 0.5], [bw * 0.25, h * 0.5], [bw * 0.25, -h * 0.5]], xx + bw * 0.12, yy + h * 0.75); doc.setLineWidth(0.2); }
+        if (k === 3) { fill(P.bleu); doc.circle(cx, cy, h * 0.17, 'F'); fill(MJ.nuit); doc.rect(xx, yy, bw, h * 0.12, 'F'); doc.rect(xx, yy + h * 0.88, bw, h * 0.12, 'F'); }
       }
     }
     function fond() { fill(P.sable); doc.rect(0, 0, 210, 297, 'F'); }
     function nouvellePage(titreBande) {
       doc.addPage(); fond();
-      fill(P.nuit); doc.rect(0, 0, 210, 12, 'F'); tissage(0, 12, 210, 2.2, [P.terre, P.ocre, P.bleu, P.ocre]);
+      fill(P.nuit); doc.rect(0, 0, 210, 12, 'F'); tissage(0, 12, 210, 3.2);
       police(8.5, true); ink([255, 255, 255]); doc.text('BUSINESS RADAR', L, 7.8);
       police(8.5); ink([200, 205, 235]); if (titreBande) doc.text(net(titreBande).slice(0, 90), L + W, 7.8, { align: 'right' });
-      y = 22;
+      y = 24;
     }
     const place = (h) => { if (y + h > BAS) nouvellePage(r.titre); };
     function texte(s, o = {}) {
@@ -86,7 +90,7 @@ window.RapportPDF = (function () {
     fill(P.nuit); doc.rect(0, 0, 210, 70, 'F');
     fill(P.indigo); doc.circle(185, 8, 48, 'F');                         // halo
     fill([40, 60, 170]); doc.circle(196, 2, 26, 'F');
-    tissage(0, 70, 210, 4, [P.terre, P.ocre, P.bleu, P.ocre]);
+    tissage(0, 70, 210, 5);
     radar(L + 9, 22, 9);
     police(22, true); ink([255, 255, 255]); doc.text('BUSINESS RADAR', L + 23, 24.5);
     police(9.5); ink(P.ocre); doc.text(net('Opportunités d’affaires · Sénégal et Afrique de l’Ouest'), L + 23, 31);
@@ -224,7 +228,7 @@ window.RapportPDF = (function () {
     const nb = doc.getNumberOfPages();
     for (let i = 1; i <= nb; i++) {
       doc.setPage(i);
-      tissage(0, 287, 210, 1.6, [P.terre, P.ocre, P.bleu, P.ocre]);
+      tissage(0, 286, 210, 2.6);
       police(7.3); ink(P.gris); doc.text(net(`Business Radar · ${r.titre || ''} · document personnel, hypothèses à vérifier`), L, 293);
       doc.text(`${i} / ${nb}`, L + W, 293, { align: 'right' });
     }

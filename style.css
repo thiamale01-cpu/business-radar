@@ -220,7 +220,7 @@ body.auth .tabbar{display:none}
   --orange:var(--terre); --orange-bg:rgba(255,107,44,.13);
   --red:#FF8A57;
   --radius:18px;
-  --tissage:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='8'%3E%3Cpath d='M0 8L6 0L12 8Z' fill='%23FF6B2C'/%3E%3Cpath d='M12 8L18 0L24 8Z' fill='%23F2B33D'/%3E%3Cpath d='M6 0L12 8L18 0Z' fill='%233D7BFF'/%3E%3C/svg%3E");
+  --tissage:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2748%27 height=%2712%27%3E%3Crect width=%2748%27 height=%2712%27 fill=%27%230A0E2A%27/%3E%3Crect width=%2711%27 height=%2712%27 fill=%27%23F4C430%27/%3E%3Cpath d=%27M5.5 2L9 6L5.5 10L2 6Z%27 fill=%27%230A0E2A%27/%3E%3Cpath d=%27M5.5 4.5L7 6L5.5 7.5L4 6Z%27 fill=%27%23C8102E%27/%3E%3Crect x=%2712%27 width=%2711%27 height=%2712%27 fill=%27%23C8102E%27/%3E%3Cpath d=%27M12 3h2v2h-2zM16 3h2v2h-2zM20 3h2v2h-2zM14 7h2v2h-2zM18 7h2v2h-2zM22 7h1v2h-1z%27 fill=%27%23F5EFE0%27/%3E%3Crect x=%2724%27 width=%2711%27 height=%2712%27 fill=%27%2300853F%27/%3E%3Cpath d=%27M24 9L27 3L30 9L33 3L35 7%27 fill=%27none%27 stroke=%27%23F4C430%27 stroke-width=%271.4%27/%3E%3Crect x=%2736%27 width=%2711%27 height=%2712%27 fill=%27%23F5EFE0%27/%3E%3Cpath d=%27M36 0h11v2h-11zM36 10h11v2h-11z%27 fill=%27%230A0E2A%27/%3E%3Ccircle cx=%2741.5%27 cy=%276%27 r=%271.6%27 fill=%27%233D7BFF%27/%3E%3C/svg%3E");  /* bande de pagne tissé manjak : jaune, rouge, vert, écru */
   --display:"Space Grotesk",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
 }
 body{background:var(--nuit);color:var(--text);padding-bottom:calc(96px + var(--safe-b))}
@@ -230,8 +230,8 @@ a{color:var(--electrique-clair)}
 h1,h2,h3,.opp-title,.brand-name,.kpi .v,.score .n,.res .v,.pipeline b{font-family:var(--display)}
 
 /* En-tête + bande tissée */
-.topbar{background:rgba(10,14,42,.86);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);padding-bottom:16px}
-.topbar:after{content:"";position:absolute;left:0;right:0;bottom:0;height:6px;background:var(--tissage) repeat-x;background-size:18px 6px;opacity:.9}
+.topbar{background:rgba(10,14,42,.86);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);padding-bottom:20px}
+.topbar:after{content:"";position:absolute;left:0;right:0;bottom:0;height:10px;background:var(--tissage) repeat-x;background-size:40px 10px}
 .logo{width:38px;height:38px}
 .brand-name{font-size:17px;letter-spacing:.05em;font-weight:700}
 .brand-sub{color:var(--muted);opacity:1}
@@ -309,3 +309,8 @@ th,td{border-bottom-color:rgba(255,255,255,.1)}
 #toast.err{background:#5A2410;border-color:var(--terre)}
 .log{border-bottom-color:var(--line)}
 .c-moyenne{background:var(--electrique)}
+
+/* Rappels du pagne tissé sénégalais */
+.section-title:after{content:"";display:block;width:56px;height:6px;margin-top:6px;background:var(--tissage) repeat-x;background-size:24px 6px;border-radius:2px}
+.card.dark{position:relative;overflow:hidden}
+.card.dark:after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:var(--tissage) repeat-x;background-size:20px 5px;opacity:.95}
