@@ -34,18 +34,24 @@ window.RapportPDF = (function () {
     const hLigne = (t) => t * 0.42;
     const lignes = (s, t, larg, g) => { police(t, g); return doc.splitTextToSize(net(s), larg); };
 
-    /* Bande de pagne tissé manjak : jaune, rouge, vert, écru, avec motifs (losange, damier, zigzag, point) */
-    const MJ = { jaune: [244, 196, 48], rouge: [200, 16, 46], vert: [0, 133, 63], ecru: [245, 239, 224], nuit: [10, 14, 42] };
+    /* Bande inspirée du bogolan et du wax : zigzag écru sur noir, losange sur rouille, amandes et pointillés sur ocre */
+    const BG = { noir: [20, 20, 20], rouille: [181, 84, 28], ocre: [217, 144, 47], ecru: [243, 233, 216] };
     function tissage(x, yy, larg, h) {
-      const w = h * 1.6, fin = x + larg; let i = 0;
-            for (let xx = x; xx < fin - 0.05; xx += w + h * 0.18, i++) {
-        const bw = Math.min(w, fin - xx), cx = xx + bw / 2, cy = yy + h / 2, k = i % 4;
-        fill([MJ.jaune, MJ.rouge, MJ.vert, MJ.ecru][k]); doc.rect(xx, yy, bw, h, 'F');
-        if (bw < w * 0.6) continue;
-        if (k === 0) { fill(MJ.nuit); doc.triangle(cx - h * 0.32, cy, cx, cy - h * 0.38, cx + h * 0.32, cy, 'F'); doc.triangle(cx - h * 0.32, cy, cx, cy + h * 0.38, cx + h * 0.32, cy, 'F'); }
-        if (k === 1) { fill(MJ.ecru); const c = h * 0.18; [[-0.5, -0.25], [0.3, -0.25], [-0.1, 0.12]].forEach(([dx, dy]) => doc.rect(cx + dx * w * 0.6, cy + dy * h, c, c, 'F')); }
-        if (k === 2) { draw(MJ.jaune); doc.setLineWidth(h * 0.12); doc.lines([[bw * 0.25, -h * 0.5], [bw * 0.25, h * 0.5], [bw * 0.25, -h * 0.5]], xx + bw * 0.12, yy + h * 0.75); doc.setLineWidth(0.2); }
-        if (k === 3) { fill(P.bleu); doc.circle(cx, cy, h * 0.17, 'F'); fill(MJ.nuit); doc.rect(xx, yy, bw, h * 0.12, 'F'); doc.rect(xx, yy + h * 0.88, bw, h * 0.12, 'F'); }
+      const w = h * 1.17, fin = x + larg; let i = 0;
+      for (let xx = x; xx < fin - 0.05; xx += w, i++) {
+        const bw = Math.min(w, fin - xx), cx = xx + bw / 2, cy = yy + h / 2, k = i % 3;
+        fill([BG.noir, BG.rouille, BG.ocre][k]); doc.rect(xx, yy, bw + 0.05, h, 'F');
+        if (bw < w * 0.7) continue;
+        if (k === 0) { draw(BG.ecru); doc.setLineWidth(h * 0.11); doc.lines([[bw * 0.25, -h * 0.5], [bw * 0.25, h * 0.5], [bw * 0.25, -h * 0.5], [bw * 0.25, h * 0.5]], xx, yy + h * 0.75); doc.setLineWidth(0.2); }
+        if (k === 1) {
+          const r = h * 0.4; fill(BG.noir); doc.triangle(cx - r, cy, cx, cy - r, cx + r, cy, 'F'); doc.triangle(cx - r, cy, cx, cy + r, cx + r, cy, 'F');
+          const q = h * 0.2; fill(BG.rouille); doc.triangle(cx - q, cy, cx, cy - q, cx + q, cy, 'F'); doc.triangle(cx - q, cy, cx, cy + q, cx + q, cy, 'F');
+          fill(BG.ecru); doc.circle(cx, cy, h * 0.075, 'F');
+        }
+        if (k === 2) {
+          fill(BG.noir); doc.ellipse(xx + bw * 0.27, cy, bw * 0.11, h * 0.25, 'F'); doc.ellipse(xx + bw * 0.73, cy, bw * 0.11, h * 0.25, 'F');
+          fill(BG.ecru); [0.17, 0.5, 0.83].forEach((f) => doc.circle(cx, yy + h * f, h * 0.06, 'F'));
+        }
       }
     }
     function fond() { fill(P.sable); doc.rect(0, 0, 210, 297, 'F'); }

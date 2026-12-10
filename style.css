@@ -220,7 +220,7 @@ body.auth .tabbar{display:none}
   --orange:var(--terre); --orange-bg:rgba(255,107,44,.13);
   --red:#FF8A57;
   --radius:18px;
-  --tissage:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2748%27 height=%2712%27%3E%3Crect width=%2748%27 height=%2712%27 fill=%27%230A0E2A%27/%3E%3Crect width=%2711%27 height=%2712%27 fill=%27%23F4C430%27/%3E%3Cpath d=%27M5.5 2L9 6L5.5 10L2 6Z%27 fill=%27%230A0E2A%27/%3E%3Cpath d=%27M5.5 4.5L7 6L5.5 7.5L4 6Z%27 fill=%27%23C8102E%27/%3E%3Crect x=%2712%27 width=%2711%27 height=%2712%27 fill=%27%23C8102E%27/%3E%3Cpath d=%27M12 3h2v2h-2zM16 3h2v2h-2zM20 3h2v2h-2zM14 7h2v2h-2zM18 7h2v2h-2zM22 7h1v2h-1z%27 fill=%27%23F5EFE0%27/%3E%3Crect x=%2724%27 width=%2711%27 height=%2712%27 fill=%27%2300853F%27/%3E%3Cpath d=%27M24 9L27 3L30 9L33 3L35 7%27 fill=%27none%27 stroke=%27%23F4C430%27 stroke-width=%271.4%27/%3E%3Crect x=%2736%27 width=%2711%27 height=%2712%27 fill=%27%23F5EFE0%27/%3E%3Cpath d=%27M36 0h11v2h-11zM36 10h11v2h-11z%27 fill=%27%230A0E2A%27/%3E%3Ccircle cx=%2741.5%27 cy=%276%27 r=%271.6%27 fill=%27%233D7BFF%27/%3E%3C/svg%3E");  /* bande de pagne tissé manjak : jaune, rouge, vert, écru */
+  --tissage:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2742%27 height=%2712%27%3E%3Crect width=%2742%27 height=%2712%27 fill=%27%23141414%27/%3E%3Cpath d=%27M0 9L3.5 3L7 9L10.5 3L14 9%27 fill=%27none%27 stroke=%27%23F3E9D8%27 stroke-width=%271.3%27/%3E%3Crect x=%2714%27 width=%2714%27 height=%2712%27 fill=%27%23B5541C%27/%3E%3Cpath d=%27M21 1.2L25.6 6L21 10.8L16.4 6Z%27 fill=%27%23141414%27/%3E%3Cpath d=%27M21 3.6L23.3 6L21 8.4L18.7 6Z%27 fill=%27%23B5541C%27/%3E%3Ccircle cx=%2721%27 cy=%276%27 r=%270.9%27 fill=%27%23F3E9D8%27/%3E%3Crect x=%2728%27 width=%2714%27 height=%2712%27 fill=%27%23D9902F%27/%3E%3Cellipse cx=%2731.8%27 cy=%276%27 rx=%271.6%27 ry=%273%27 fill=%27%23141414%27/%3E%3Cellipse cx=%2738.2%27 cy=%276%27 rx=%271.6%27 ry=%273%27 fill=%27%23141414%27/%3E%3Ccircle cx=%2735%27 cy=%272%27 r=%270.7%27 fill=%27%23F3E9D8%27/%3E%3Ccircle cx=%2735%27 cy=%276%27 r=%270.7%27 fill=%27%23F3E9D8%27/%3E%3Ccircle cx=%2735%27 cy=%2710%27 r=%270.7%27 fill=%27%23F3E9D8%27/%3E%3C/svg%3E");  /* bande inspirée du bogolan et du wax : noir, rouille, ocre, écru */
   --display:"Space Grotesk",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
 }
 body{background:var(--nuit);color:var(--text);padding-bottom:calc(96px + var(--safe-b))}
@@ -231,7 +231,7 @@ h1,h2,h3,.opp-title,.brand-name,.kpi .v,.score .n,.res .v,.pipeline b{font-famil
 
 /* En-tête + bande tissée */
 .topbar{background:rgba(10,14,42,.86);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);padding-bottom:20px}
-.topbar:after{content:"";position:absolute;left:0;right:0;bottom:0;height:10px;background:var(--tissage) repeat-x;background-size:40px 10px}
+.topbar:after{content:"";position:absolute;left:0;right:0;bottom:0;height:10px;background:var(--tissage) repeat-x;background-size:35px 10px}
 .logo{width:38px;height:38px}
 .brand-name{font-size:17px;letter-spacing:.05em;font-weight:700}
 .brand-sub{color:var(--muted);opacity:1}
