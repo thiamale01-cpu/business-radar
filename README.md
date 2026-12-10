@@ -15,7 +15,7 @@ Application web mobile (PWA) de veille d'opportunités business, Sénégal et Af
 | app.js | Écrans et navigation |
 | pdf.js | Export d'un rapport en PDF, créé sur l'appareil |
 | jspdf.min.js | Bibliothèque jsPDF 4.2.1 (licence MIT, voir jspdf-LICENSE.txt) |
-| fonts/ | Police Space Grotesk (licence OFL, voir fonts/OFL-space-grotesk.txt) |
+| fonts/ | Polices Inter et Manrope (licence OFL, voir fonts/OFL-*.txt) |
 | notif.js | Activation des notifications sur l'appareil |
 | sw.js | Fonctionnement hors ligne, réception des notifications |
 | serveur/ | Génération des rapports et envoi des notifications (lancés par GitHub, pas par l'app) |
@@ -118,3 +118,13 @@ Une source citée n'est pas une garantie : ouvrez-la avant toute décision.
 - Résultat = marge brute − charges fixes
 - Seuil de rentabilité = charges fixes ÷ taux de marge
 - Retour sur investissement (mois) = investissement ÷ résultat mensuel
+
+## Identité visuelle « African Future Business — Dakar 2050 »
+
+Afrofuturisme corporate premium. Tous les réglages visuels sont des jetons en tête de `style.css` :
+palette (noir profond #111827, or africain #C69B51, beige sable #D9D1C1, vert pétrole #176B68, terre cuite #A94D36, blanc cassé #F7F5F0, gris technique #64748B),
+polices (Manrope pour les titres, Inter pour le texte), espaces, rayons, ombres, transitions.
+
+- Mode sombre (par défaut), clair ou automatique : Plus › Paramètres › Apparence (réglage par appareil).
+- Mobile : barre d'onglets en bas. Ordinateur (≥ 1024 px) : menu latéral sombre, état actif souligné d'or.
+- Motifs discrets : treillis géométrique inspiré des façades de Diamniadio, frise de triangles dorés sous l'en-tête.

@@ -8,7 +8,7 @@
    la sécurité vient des règles Firestore + de l'authentification.
    ===================================================================== */
 window.BR_CONFIG = {
-  version: '2.6.0 – Thème Nuit néon',
+  version: '3.0.0 – Dakar 2050',
   mode: 'cloud',            // connexion obligatoire + données privées dans Firestore
   timezone: 'Africa/Dakar',
   schedule: [               // Affichage ; les vrais horaires sont dans .github/workflows

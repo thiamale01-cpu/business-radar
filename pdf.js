@@ -20,8 +20,9 @@ window.RapportPDF = (function () {
   const dateFr = (iso, h) => new Date(iso).toLocaleString('fr-FR', Object.assign({ timeZone: 'Africa/Dakar', day: 'numeric', month: 'long', year: 'numeric' }, h ? { hour: '2-digit', minute: '2-digit' } : {}));
 
   /* Palette « afrofuturiste » : nuit indigo, bleu électrique, terre cuite, ocre, sable */
-  const P = { nuit: [14, 20, 64], indigo: [28, 38, 110], bleu: [52, 110, 255], terre: [226, 88, 34], ocre: [232, 163, 61],
-    sable: [251, 246, 238], carte: [255, 252, 247], vert: [32, 150, 105], texte: [30, 28, 40], gris: [110, 104, 120], filet: [234, 224, 208] };
+  /* Palette « Dakar 2050 » : noir profond, or africain, vert pétrole, terre cuite, sable, blanc cassé, gris technique */
+  const P = { nuit: [17, 24, 39], indigo: [17, 24, 39], bleu: [23, 107, 104], terre: [169, 77, 54], ocre: [198, 155, 81],
+    sable: [247, 245, 240], carte: [255, 255, 255], vert: [23, 107, 104], texte: [17, 24, 39], gris: [100, 116, 139], filet: [227, 220, 206] };
   const tonScore = (n) => n >= 75 ? P.vert : n >= 60 ? P.ocre : P.terre;
 
   function construire(r, toutesSources) {
@@ -34,30 +35,16 @@ window.RapportPDF = (function () {
     const hLigne = (t) => t * 0.42;
     const lignes = (s, t, larg, g) => { police(t, g); return doc.splitTextToSize(net(s), larg); };
 
-    /* Bande inspirée du bogolan et du wax : zigzag écru sur noir, losange sur rouille, amandes et pointillés sur ocre */
-    const BG = { noir: [20, 20, 20], rouille: [181, 84, 28], ocre: [217, 144, 47], ecru: [243, 233, 216] };
+    /* Frise : filet d'or rythmé de petits triangles (motif géométrique discret) */
     function tissage(x, yy, larg, h) {
-      const w = h * 1.17, fin = x + larg; let i = 0;
-      for (let xx = x; xx < fin - 0.05; xx += w, i++) {
-        const bw = Math.min(w, fin - xx), cx = xx + bw / 2, cy = yy + h / 2, k = i % 3;
-        fill([BG.noir, BG.rouille, BG.ocre][k]); doc.rect(xx, yy, bw + 0.05, h, 'F');
-        if (bw < w * 0.7) continue;
-        if (k === 0) { draw(BG.ecru); doc.setLineWidth(h * 0.11); doc.lines([[bw * 0.25, -h * 0.5], [bw * 0.25, h * 0.5], [bw * 0.25, -h * 0.5], [bw * 0.25, h * 0.5]], xx, yy + h * 0.75); doc.setLineWidth(0.2); }
-        if (k === 1) {
-          const r = h * 0.4; fill(BG.noir); doc.triangle(cx - r, cy, cx, cy - r, cx + r, cy, 'F'); doc.triangle(cx - r, cy, cx, cy + r, cx + r, cy, 'F');
-          const q = h * 0.2; fill(BG.rouille); doc.triangle(cx - q, cy, cx, cy - q, cx + q, cy, 'F'); doc.triangle(cx - q, cy, cx, cy + q, cx + q, cy, 'F');
-          fill(BG.ecru); doc.circle(cx, cy, h * 0.075, 'F');
-        }
-        if (k === 2) {
-          fill(BG.noir); doc.ellipse(xx + bw * 0.27, cy, bw * 0.11, h * 0.25, 'F'); doc.ellipse(xx + bw * 0.73, cy, bw * 0.11, h * 0.25, 'F');
-          fill(BG.ecru); [0.17, 0.5, 0.83].forEach((f) => doc.circle(cx, yy + h * f, h * 0.06, 'F'));
-        }
-      }
+      fill(P.ocre); doc.rect(x, yy + h - Math.max(h * 0.18, 0.3), larg, Math.max(h * 0.18, 0.3), 'F');
+      const pas = Math.max(h * 3, 3), t = Math.max(h * 0.75, 0.9);
+      for (let xx = x + pas / 2; xx < x + larg - t; xx += pas) doc.triangle(xx - t / 2, yy + h - h * 0.18, xx, yy + h - h * 0.18 - t, xx + t / 2, yy + h - h * 0.18, 'F');
     }
     function fond() { fill(P.sable); doc.rect(0, 0, 210, 297, 'F'); }
     function nouvellePage(titreBande) {
       doc.addPage(); fond();
-      fill(P.nuit); doc.rect(0, 0, 210, 12, 'F'); tissage(0, 12, 210, 3.2);
+      fill(P.nuit); doc.rect(0, 0, 210, 12, 'F'); tissage(0, 12, 210, 2.2);
       police(8.5, true); ink([255, 255, 255]); doc.text('BUSINESS RADAR', L, 7.8);
       police(8.5); ink([200, 205, 235]); if (titreBande) doc.text(net(titreBande).slice(0, 90), L + W, 7.8, { align: 'right' });
       y = 24;
@@ -84,22 +71,24 @@ window.RapportPDF = (function () {
     const puce = (s, o = {}) => texte('• ' + s, Object.assign({ retrait: 3 }, o));
     const nat = (x) => x && x.nature ? ` (${NATURE[x.nature] || x.nature}${x.source ? ', ' + x.source : ''})` : '';
     function radar(cx, cy, rr) {
-      draw([255, 255, 255]); doc.setLineWidth(0.5);
-      [1, 0.66, 0.33].forEach((k) => doc.circle(cx, cy, rr * k, 'S'));
-      draw(P.ocre); doc.setLineWidth(0.9); doc.line(cx, cy, cx + rr * 0.72, cy - rr * 0.72);
-      fill(P.terre); doc.circle(cx + rr * 0.42, cy - rr * 0.42, 1.1, 'F'); fill(P.bleu); doc.circle(cx - rr * 0.45, cy + rr * 0.3, 0.9, 'F');
+      draw(P.ocre); doc.setLineWidth(0.5); doc.circle(cx, cy, rr, 'S');
+      doc.setLineDashPattern([0.6, 0.9], 0); doc.circle(cx, cy, rr * 0.65, 'S'); doc.setLineDashPattern([], 0);
+      fill(P.bleu); doc.triangle(cx, cy, cx, cy - rr * 0.92, cx + rr * 0.72, cy - rr * 0.5, 'F');
+      draw(P.ocre); doc.setLineWidth(0.8); doc.line(cx, cy, cx + rr * 0.72, cy - rr * 0.5);
+      draw([247, 245, 240]); doc.setLineWidth(0.5); doc.triangle(cx - rr * 0.42, cy + rr * 0.55, cx, cy - rr * 0.1, cx + rr * 0.42, cy + rr * 0.55, 'S');
+      fill(P.ocre); doc.circle(cx + rr * 0.5, cy - rr * 0.6, 0.9, 'F');
       doc.setLineWidth(0.2);
     }
 
     /* ---------- Couverture ---------- */
     fond();
     fill(P.nuit); doc.rect(0, 0, 210, 70, 'F');
-    fill(P.indigo); doc.circle(185, 8, 48, 'F');                         // halo
-    fill([40, 60, 170]); doc.circle(196, 2, 26, 'F');
-    tissage(0, 70, 210, 5);
+    draw(P.ocre); doc.setLineWidth(0.3);                                   // cercles de radar en filigrane
+    [46, 32, 18].forEach((r) => doc.circle(188, 14, r, 'S')); doc.line(142, 14, 210, 14); doc.line(188, 0, 188, 60); doc.setLineWidth(0.2);
+    tissage(0, 70, 210, 3.2);
     radar(L + 9, 22, 9);
     police(22, true); ink([255, 255, 255]); doc.text('BUSINESS RADAR', L + 23, 24.5);
-    police(9.5); ink(P.ocre); doc.text(net('Opportunités d’affaires · Sénégal et Afrique de l’Ouest'), L + 23, 31);
+    police(9.5); ink(P.ocre); doc.text(net('African Future Business · Dakar · Afrique de l’Ouest'), L + 23, 31);
     police(16, true); ink([255, 255, 255]); doc.text(lignes(r.titre || 'Rapport', 16, 150, true).slice(0, 2), L, 47);
     police(9); ink([200, 205, 235]); doc.text(net(`${dateFr(r.date, true)} (heure de Dakar) · exporté le ${dateFr(new Date().toISOString())}`), L, 63);
     y = 84;
@@ -234,7 +223,7 @@ window.RapportPDF = (function () {
     const nb = doc.getNumberOfPages();
     for (let i = 1; i <= nb; i++) {
       doc.setPage(i);
-      tissage(0, 286, 210, 2.6);
+      tissage(0, 286, 210, 1.8);
       police(7.3); ink(P.gris); doc.text(net(`Business Radar · ${r.titre || ''} · document personnel, hypothèses à vérifier`), L, 293);
       doc.text(`${i} / ${nb}`, L + W, 293, { align: 'right' });
     }

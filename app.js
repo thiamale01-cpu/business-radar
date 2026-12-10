@@ -66,6 +66,20 @@
     }
     return null;
   }
+  /* Apparence : sombre, clair ou automatique (réglage de cet appareil) */
+  const Theme = {
+    choix() { try { return localStorage.getItem('br_theme') || 'dark'; } catch (e) { return 'dark'; } },
+    appliquer() {
+      const c = Theme.choix();
+      const t = c === 'auto' ? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : c;
+      document.documentElement.setAttribute('data-theme', t);
+      const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = t === 'light' ? '#F7F5F0' : '#0C1220';
+    },
+    changer(c) { try { localStorage.setItem('br_theme', c); } catch (e) { /* stockage indisponible */ } Theme.appliquer(); }
+  };
+  Theme.appliquer();
+  matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => { if (Theme.choix() === 'auto') Theme.appliquer(); });
+
   let toastTimer;
   function toast(msg, isErr) {
     const t = document.getElementById('toast');
@@ -96,7 +110,7 @@
         <div class="rank ${top ? 'top' : ''}">${rank}</div>
         <a class="opp grow" href="#/opportunite/${enc(o.id)}">
           <div class="opp-title">${esc(o.titre)}</div>
-          <div>${isExceptionnelle(o) ? tag('Exceptionnelle', 'g') : ''}${top ? tag('Top 3', 'g') : ''}${isIA(o) ? tag('🤖 IA', 'b') : ''}${o.pays && o.pays !== 'Sénégal' ? tag('📍 ' + o.pays) : ''}${tag(o.domaine)}${dp ? tag('Déjà présentée', 'o') : tag('Nouvelle', 'n')}</div>
+          <div>${isExceptionnelle(o) ? tag('Exceptionnelle', 'g') : ''}${top ? tag('Top 3', 'g') : ''}${isIA(o) ? tag('IA', 'b') : ''}${o.pays && o.pays !== 'Sénégal' ? tag(o.pays) : ''}${tag(o.domaine)}${dp ? tag('Déjà présentée', 'o') : tag('Nouvelle', 'n')}</div>
         </a>
         ${scoreBlock(o)}
       </div>
@@ -207,7 +221,7 @@
       <div class="card dark"><div class="muted">Prochain rapport</div>
         <div style="font-size:18px;font-weight:800;margin:2px 0 4px">${next ? esc(fmtDate(next.toISOString(), true)) : '—'}</div>
         <div class="muted small">Heure de Dakar · génération automatique</div>
-        <button class="btn green" style="margin-top:12px" id="btnGen">⟳ Générer un rapport maintenant</button></div>
+        <button class="btn green" style="margin-top:12px" id="btnGen">Générer un rapport maintenant</button></div>
       <div class="kpis">
         <div class="kpi"><div class="v">${opps.length}</div><div class="l">Opportunités analysées</div></div>
         <div class="kpi"><div class="v">${nouvelles}</div><div class="l">Nouvelles cette fois</div></div>
@@ -217,16 +231,16 @@
         <div class="stack-bar">${conf.map(([k, n]) => n ? `<i class="c-${k}" style="flex:${n}">${n}</i>` : '').join('')}</div>
         <div class="small muted" style="margin-top:6px">${conf.map(([k, n]) => `${CONF[k][0].replace('Confiance ', '')} : ${n}`).join(' · ')}</div>
         ${excep ? '' : '<p class="small" style="margin:8px 0 0">Aucune opportunité exceptionnelle : il faut à la fois un score élevé, une confiance au moins moyenne et une vérification partielle.</p>'}</div>
-      ${needBackup ? '<a class="card warn" href="#/parametres" style="display:block;text-decoration:none;color:inherit"><b>💾 Pensez à sauvegarder vos projets</b><div class="small">Aucune sauvegarde depuis plus de 14 jours. Touchez ici.</div></a>' : ''}
+      ${needBackup ? '<a class="card warn" href="#/parametres" style="display:block;text-decoration:none;color:inherit"><b>Pensez à sauvegarder vos projets</b><div class="small">Aucune sauvegarde depuis plus de 14 jours. Touchez ici.</div></a>' : ''}
       <div class="section-title">Nouvelles tendances</div>
       ${(r.tendances || []).slice(0, 3).map((t) => `<div class="card"><div class="row between"><b>${esc(t.titre)}</b></div><p class="small" style="margin:6px 0">${esc(t.texte)}${srcLink(t.source)}</p>${natureTag(t.nature)}</div>`).join('')}
       <a class="btn sec" href="#/tendances">Toutes les tendances</a>
       <div class="section-title">Top 3 – ${esc(r.titre)}</div>
       ${r.top3.map(getOpp).map((o, i) => oppCard(o, i + 1)).join('')}
-      <button class="btn sec" data-pdf="${esc(r.id)}">📄 Exporter ce rapport en PDF</button>
+      <button class="btn sec" data-pdf="${esc(r.id)}">Exporter ce rapport en PDF</button>
       <div class="section-title">Mon portefeuille de projets</div>
       <a class="card" href="#/projets" style="display:block;text-decoration:none;color:inherit">${projets.length ? `<div class="pipeline">${Store.STATUTS.map((s) => { const n = projets.filter((p) => p.statut === s).length; return `<div class="${n ? 'on' : ''}"><b>${n}</b><span>${esc(s)}</span></div>`; }).join('')}</div>` : '<span class="muted small">Aucun projet. Ajoutez une opportunité à vos projets pour la suivre.</span>'}</a>
-      ${isStandalone() ? '' : `<div class="card warn" style="margin-top:12px"><b>📲 Installer sur l'iPhone</b><p class="small" style="margin:6px 0 0">Dans Safari : <b>Partager</b> › <b>Sur l'écran d'accueil</b> › <b>Ajouter</b>. Disponible une fois l'application en ligne (phase 2).</p></div>`}`;
+      ${isStandalone() ? '' : `<div class="card warn" style="margin-top:12px"><b>Installer sur l'iPhone</b><p class="small" style="margin:6px 0 0">Dans Safari : <b>Partager</b> › <b>Sur l'écran d'accueil</b> › <b>Ajouter</b>. Disponible une fois l'application en ligne (phase 2).</p></div>`}`;
   };
 
   /* ----- 2. Opportunités ----- */
@@ -243,7 +257,7 @@
     if (filt.tri === 'confiance') list.sort((a, b) => CONF[b.confiance][2] - CONF[a.confiance][2] || total(b) - total(a));
     const ranks = Object.fromEntries(allOpps().map((o, i) => [o.id, i + 1]));
     return `${demoBanner()}
-      <div class="chips">${[['toutes', 'Toutes'], ['top3', 'Top 3'], ['nouvelles', 'Nouvelles'], ['exceptionnelles', 'Exceptionnelles'], ['ia', '🤖 IA']].map(([k, l]) => `<a class="chip ${k === filt.vue ? 'active' : ''}" href="#/opportunites/${k}">${l}</a>`).join('')}</div>
+      <div class="chips">${[['toutes', 'Toutes'], ['top3', 'Top 3'], ['nouvelles', 'Nouvelles'], ['exceptionnelles', 'Exceptionnelles'], ['ia', 'IA']].map(([k, l]) => `<a class="chip ${k === filt.vue ? 'active' : ''}" href="#/opportunites/${k}">${l}</a>`).join('')}</div>
       <div class="filters">
         <select data-filt="domaine" aria-label="Domaine"><option value="">Tous les domaines</option>${DATA.domaines.map((d) => `<option ${d === filt.domaine ? 'selected' : ''}>${esc(d)}</option>`).join('')}</select>
         <select data-filt="zone" aria-label="Zone"><option value="">Toutes les zones</option>${DATA.zones.map((z) => `<option ${z === filt.zone ? 'selected' : ''}>${esc(z)}</option>`).join('')}<optgroup label="Par pays">${(DATA.paysAO || []).map((z) => `<option ${z === filt.zone ? 'selected' : ''}>${esc(z)}</option>`).join('')}</optgroup></select>
@@ -317,7 +331,7 @@
     const besoin = Math.max(0, p.inv - p.apport) + Math.max(0, -Math.min(0, ...proj.map((x) => x.cumul + p.inv)));
     const maxAbs = Math.max(1, ...proj.map((x) => Math.abs(x.cumul)));
     const W = 320, H = 150, mid = H / 2, bw = W / 12;
-    const bars = proj.map((x, i) => { const h = Math.abs(x.cumul) / maxAbs * (mid - 12); const y = x.cumul >= 0 ? mid - h : mid; return `<rect x="${i * bw + 3}" y="${y}" width="${bw - 6}" height="${Math.max(h, 1)}" rx="3" fill="${x.cumul >= 0 ? '#4FD08A' : '#FF6B2C'}"/><text x="${i * bw + bw / 2}" y="${H - 1}" font-size="9" text-anchor="middle" fill="#A9B0D9">${x.m}</text>`; }).join('');
+    const bars = proj.map((x, i) => { const h = Math.abs(x.cumul) / maxAbs * (mid - 12); const y = x.cumul >= 0 ? mid - h : mid; return `<rect x="${i * bw + 3}" y="${y}" width="${bw - 6}" height="${Math.max(h, 1)}" rx="3" style="fill:${x.cumul >= 0 ? 'var(--innov)' : 'var(--alerte)'}"/><text x="${i * bw + bw / 2}" y="${H - 1}" font-size="9" text-anchor="middle" fill="currentColor">${x.m}</text>`; }).join('');
     sim.bp = `BUSINESS PLAN – ${sim.nom}\nScénario : ${SCEN[sim.scen][1]} (toutes les valeurs sont des hypothèses)\n\nInvestissement initial : ${Fin.fcfa(p.inv)}\nApport personnel : ${Fin.fcfa(p.apport)}\nBesoin de financement complémentaire estimé : ${Fin.fcfa(besoin)}\nCharges fixes mensuelles : ${Fin.fcfa(p.charges)}\nRevenu moyen par client et par mois : ${Fin.fcfa(p.prix)}\nCoût variable : ${p.cv} % du CA\n\nAnnée 1 – Chiffre d'affaires : ${Fin.fcfa(caAn)}\nAnnée 1 – Résultat : ${Fin.fcfa(resAn)}\nSeuil de rentabilité : ${seuil != null ? seuil + ' clients actifs' : '—'}\nRetour sur investissement : ${retour ? 'mois ' + retour.m : 'au-delà de 12 mois'}\n\nGénéré par Business Radar le ${new Date().toLocaleDateString('fr-FR')}.`;
     out.innerHTML = `<h3>Résultats – scénario ${SCEN[sim.scen][1].toLowerCase()}</h3><div class="results">
       <div class="res"><div class="l">Résultat au mois 12</div><div class="v ${m12.res >= 0 ? 'pos' : 'neg'}">${Fin.fcfa(m12.res)}</div></div>
@@ -327,10 +341,10 @@
       <div class="res"><div class="l">CA année 1</div><div class="v">${Fin.fcfa(caAn)}</div></div>
       <div class="res"><div class="l">Résultat année 1</div><div class="v ${resAn >= 0 ? 'pos' : 'neg'}">${Fin.fcfa(resAn)}</div></div></div>
       <div class="section-title">Trésorerie cumulée (mois 1 à 12)</div>
-      <svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Trésorerie cumulée"><line x1="0" x2="${W}" y1="${mid}" y2="${mid}" stroke="rgba(169,176,217,.35)"/>${bars}</svg>
-      <p class="muted small">Orange : encore en négatif · Vert : investissement remboursé. Prudent = 60 % des clients prévus, optimiste = 140 %.</p>
-      ${p.inv > Store.settings().budgetMax ? '<div class="banner">⚠️ Investissement supérieur à votre budget maximum (' + Fin.fcfa(Store.settings().budgetMax) + ').</div>' : ''}
-      <div class="btns"><button class="btn sec" id="btnCopyBP">📋 Copier le business plan</button>${sim.src ? '' : ''}</div>`;
+      <svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Trésorerie cumulée"><line x1="0" x2="${W}" y1="${mid}" y2="${mid}" style="stroke:var(--ligne-forte)"/>${bars}</svg>
+      <p class="muted small">Terre cuite : encore en négatif · Vert pétrole : investissement remboursé. Prudent = 60 % des clients prévus, optimiste = 140 %.</p>
+      ${p.inv > Store.settings().budgetMax ? '<div class="banner">Investissement supérieur à votre budget maximum (' + Fin.fcfa(Store.settings().budgetMax) + ').</div>' : ''}
+      <div class="btns"><button class="btn sec" id="btnCopyBP">Copier le business plan</button>${sim.src ? '' : ''}</div>`;
   }
 
   /* ----- 4. Projets ----- */
@@ -362,6 +376,19 @@
   }
 
   /* ----- 5. Plus ----- */
+  /* Icônes au trait du menu « Plus » */
+  const ICONES = {
+    tendances: '<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
+    sources: '<path d="M4 4h10a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M8 8h6M8 12h6"/>',
+    notifications: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21h4"/>',
+    favoris: '<path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/>',
+    historique: '<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 8v4l3 2"/>',
+    marche: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+    finance: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+    risques: '<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/>',
+    plan: '<path d="M9 4l-6 3v13l6-3 6 3 6-3V4l-6 3z"/><path d="M9 4v13M15 7v13"/>',
+    parametres: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'
+  };
   screens.plus = () => {
     const items = [
       ['tendances', '📈', 'Tendances', 'Résumé des nouveautés'],
@@ -375,7 +402,7 @@
       ['plan', '🗺️', 'Plan de lancement', 'Étapes, test, CDI'],
       ['parametres', '⚙️', 'Paramètres', 'Profil, sauvegarde, journal']
     ];
-    return `<div class="menu-grid">${items.map(([r, i, t, s]) => `<a class="menu-item" href="#/${r}"><div class="mi">${i}</div><b>${t}</b><span>${s}</span></a>`).join('')}</div>`;
+    return `<div class="menu-grid">${items.map(([r, i, t, s]) => `<a class="menu-item" href="#/${r}"><div class="mi">${ICONES[r] ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONES[r]}</svg>` : i}</div><b>${t}</b><span>${s}</span></a>`).join('')}</div>`;
   };
 
   screens.tendances = () => {
@@ -442,7 +469,7 @@
       if (!r) return '<div class="empty">Rapport introuvable.</div>';
       return `<div class="card"><h2>${esc(r.titre)}</h2><div class="muted small">${esc(fmtDate(r.date, true))}</div>${r.demo ? tag('Démonstration', 'o') : ''}</div>
         ${sorted(r).map((o, i) => oppCard(o, i + 1, idx)).join('')}
-        <div class="btns"><button class="btn" data-pdf="${esc(r.id)}">📄 Exporter en PDF</button><button class="btn sec" data-exportreport="${esc(r.id)}">⇩ Télécharger ce rapport</button><button class="btn sec" data-copyreport="${esc(r.id)}">📋 Copier ce rapport</button></div>`;
+        <div class="btns"><button class="btn" data-pdf="${esc(r.id)}">Exporter en PDF</button><button class="btn sec" data-exportreport="${esc(r.id)}">Télécharger ce rapport</button><button class="btn sec" data-copyreport="${esc(r.id)}">Copier ce rapport</button></div>`;
     }
     return `<p class="muted small">Les opportunités déjà présentées sont détectées automatiquement.</p>
       ${DATA.reports.map((r, idx) => { const s = sorted(r); const dup = r.opportunites.filter((o) => dejaPresentee(o, idx)).length; return `<a class="card opp" href="#/historique/${enc(r.id)}" style="display:block"><div class="row between"><b>${esc(r.titre)}</b>${idx === 0 ? tag('Dernier', 'g') : ''}</div>
@@ -459,6 +486,8 @@
         <div class="switch"><span>Synchronisation cloud</span>${tag(syncTag[0], syncTag[1])}</div>
         <button class="btn sec" id="btnLogout" style="margin-top:10px">Se déconnecter</button>
         <p class="hint">Vos projets, favoris et réglages sont enregistrés dans votre espace privé Firebase et sur cet appareil.</p></div>` : ''}
+      <div class="card"><h3>Apparence</h3><p class="hint" style="margin:0">Réglage propre à cet appareil.</p>
+        <div class="theme-choix" role="group" aria-label="Thème">${[['dark', 'Sombre'], ['light', 'Clair'], ['auto', 'Automatique']].map(([k, l]) => `<button class="chip ${Theme.choix() === k ? 'active' : ''}" data-theme="${k}" aria-pressed="${Theme.choix() === k}">${l}</button>`).join('')}</div></div>
       <div class="card"><h3>Mes moyens disponibles</h3><form id="profForm">
         <label>Budget maximum par projet (FCFA)</label><input name="budgetMax" type="number" inputmode="numeric" value="${st.budgetMax}">
         <div class="sim-grid"><div><label>Test mini (FCFA)</label><input name="testMin" type="number" inputmode="numeric" value="${st.testMin}"></div><div><label>Test maxi (FCFA)</label><input name="testMax" type="number" inputmode="numeric" value="${st.testMax}"></div></div>
@@ -467,16 +496,16 @@
       <div class="card"><h3>Planification des rapports</h3>
         ${CFG.schedule.map((s) => `<div class="switch"><span>${s.label} à ${String(s.hour).padStart(2, '0')}h${String(s.minute).padStart(2, '0')}</span>${tag('Automatique', 'g')}</div>`).join('')}
         <p class="hint">Fuseau horaire : ${esc(CFG.timezone)}</p>
-        <button class="btn green" style="margin-top:10px" id="btnGen">⟳ Générer un rapport maintenant</button></div>
+        <button class="btn green" style="margin-top:10px" id="btnGen">Générer un rapport maintenant</button></div>
       <div class="card"><h3>Sauvegarde et stockage</h3>
         <div class="switch"><span>Stockage persistant</span>${pg === true ? tag('Accordé', 'g') : pg === false ? tag('Non garanti', 'o') : tag('Vérification…')}</div>
         <div class="switch"><span>Dernière sauvegarde</span><span class="small">${last ? esc(new Date(last).toLocaleDateString('fr-FR')) : 'Jamais'}</span></div>
         <div class="btns" style="margin-top:10px">
-        <button class="btn sec" id="btnExport">⇩ Télécharger une sauvegarde</button>
-        <button class="btn sec" id="btnCopyExport">📋 Copier la sauvegarde (texte)</button>
-        <label class="btn sec" style="margin:0">⇧ Importer une sauvegarde<input type="file" accept="application/json,.json" id="fileImport" hidden></label>
+        <button class="btn sec" id="btnExport">Télécharger une sauvegarde</button>
+        <button class="btn sec" id="btnCopyExport">Copier la sauvegarde (texte)</button>
+        <label class="btn sec" style="margin:0">Importer une sauvegarde<input type="file" accept="application/json,.json" id="fileImport" hidden></label>
         <button class="btn sec" id="btnReset" style="color:var(--orange)">Effacer toutes mes données</button></div>
-        <p class="hint">${Store.isCloud() ? 'Copie sur cet appareil + copie privée dans le cloud. L’export reste utile comme sauvegarde personnelle.' : Store.isPersistent() ? 'Données sur cet appareil uniquement.' : '⚠️ Stockage indisponible : vos données seront perdues à la fermeture.'}</p></div>
+        <p class="hint">${Store.isCloud() ? 'Copie sur cet appareil + copie privée dans le cloud. L’export reste utile comme sauvegarde personnelle.' : Store.isPersistent() ? 'Données sur cet appareil uniquement.' : 'Stockage indisponible : vos données seront perdues à la fermeture.'}</p></div>
       <div class="card"><div class="row between"><h3 style="margin:0">Journal des erreurs</h3>${logs.length ? '<button class="btn sec sm" id="btnClearLogs">Vider</button>' : ''}</div>
         ${logs.length ? logs.slice(0, 30).map((l) => `<div class="log"><span class="lv ${l.level}">${l.level === 'error' ? 'ERREUR' : 'INFO'}</span> ${esc(new Date(l.date).toLocaleString('fr-FR', { timeZone: CFG.timezone }))}<br>${esc(l.message)}</div>`).join('') : '<p class="muted small" style="margin-top:6px">Aucune entrée.</p>'}</div>
       <div class="card"><h3>À propos</h3><p class="small" style="margin:0">Business Radar ${esc(CFG.version)} · Mode ${Store.isCloud() ? 'cloud privé (Firebase)' : 'local'}<br>Règle : aucune idée générée par l’IA n’est présentée comme vérifiée.</p></div>`;
@@ -551,6 +580,7 @@
     if (ds.copyreport) { const r = DATA.reports.find((x) => x.id === ds.copyreport); copy(JSON.stringify(r, null, 2), 'Rapport copié'); return; }
     if (t.id === 'btnReset') { if (await ask(Store.isCloud() ? 'Effacer définitivement favoris, projets et réglages, sur cet appareil ET dans le cloud ?' : 'Effacer définitivement favoris, projets et journal sur cet appareil ?', 'Effacer')) { try { await Store.reset(); toast('Données effacées'); } catch (err) { toast('Effacement cloud impossible : ' + err.message, true); } route(); } return; }
     if (t.id === 'btnLogout') { if (await ask('Se déconnecter ? Les données de cet appareil seront effacées ; elles restent dans votre espace cloud.', 'Se déconnecter')) { await window.Notif.desactiver(); await window.Cloud.signOut(); } return; }
+    if (ds.theme) { Theme.changer(ds.theme); route(); return; }
     if (t.id === 'btnNotifOn') { t.disabled = true; if (await window.Notif.activer()) toast('Notifications activées'); else toast('Notifications non activées', true); return; }
     if (t.id === 'btnNotifOff') { t.disabled = true; if (await window.Notif.desactiver()) toast('Notifications désactivées'); else toast('Désactivation impossible', true); return; }
     if (t.id === 'btnNotifTest') { try { await window.Notif.essaiLocal(); } catch (err) { toast('Essai impossible : ' + err.message, true); } return; }
@@ -618,7 +648,7 @@
     document.getElementById('btnBack').hidden = true;
     if (document.getElementById('loginForm')) return;
     view.innerHTML = `<div class="login">
-      <svg viewBox="0 0 32 32" class="login-logo" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="none" stroke="#7FA6FF" stroke-width="1.6"/><circle cx="16" cy="16" r="8" fill="none" stroke="#7FA6FF" stroke-width="1.6" opacity=".6"/><line x1="16" y1="16" x2="25" y2="7" stroke="#2E9E6B" stroke-width="2.2" stroke-linecap="round"/><circle cx="21" cy="12" r="1.8" fill="#2E9E6B"/><circle cx="10" cy="20" r="1.8" fill="#E8892B"/></svg>
+      <svg viewBox="0 0 40 40" class="login-logo" aria-hidden="true"><circle cx="20" cy="20" r="18.5" fill="#111827" stroke="#C69B51" stroke-width="1.2"/><circle cx="20" cy="20" r="12" fill="none" stroke="#C69B51" stroke-width="1" stroke-dasharray="2 3" opacity=".6"/><path d="M20 20 L20 5.5 A14.5 14.5 0 0 1 33.6 15.2 Z" fill="#176B68" opacity=".85"/><path d="M20 20 L33.6 15.2" stroke="#C69B51" stroke-width="1.6" stroke-linecap="round"/><path d="M14 28 L20 17 L26 28 Z" fill="none" stroke="#F7F5F0" stroke-width="1.3" stroke-linejoin="round"/><circle cx="29.5" cy="11.5" r="1.8" fill="#C69B51"/></svg>
       <h2>Accès privé</h2><p class="muted small">Connectez-vous avec le compte autorisé.</p>
       <form id="loginForm" class="card" novalidate>
         <label for="lg_email" style="margin-top:0">E-mail</label><input id="lg_email" name="email" type="email" autocomplete="username" inputmode="email" autocapitalize="off" required>
