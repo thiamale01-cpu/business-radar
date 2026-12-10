@@ -177,7 +177,10 @@
         ${row('Résultat', (s) => Fin.short(s.resultat), (s) => s.resultat >= 0 ? 'pos' : 'neg')}
         ${row('Seuil de rentabilité', (s) => s.seuilClients + ' clients')}
         ${row('Retour sur invest.', (s) => s.roiMois ? Math.ceil(s.roiMois) + ' mois' : 'non atteint')}
-      </table></div><p class="muted small">FCFA (k = milliers, M = millions).</p></div>
+      </table></div><p class="muted small">FCFA (k = milliers, M = millions).</p>
+      <h3 style="margin-top:14px">Résultat mensuel selon le scénario</h3>
+      ${Charts.colonnes(sc.map((s, i) => ({ label: ['Prudent', 'Réaliste', 'Optimiste'][i], value: s.resultat })), { format: (v) => Fin.short(v), aria: 'Résultat mensuel par scénario, en FCFA' })}
+      <p class="muted small">Hypothèses, en FCFA par mois. Une barre sous la ligne = perte.</p></div>
       <a class="btn sec" href="#/simulateur/${enc(o.id)}">Ajuster dans le simulateur</a>`;
   }
   function secRisques(o) {
@@ -231,6 +234,12 @@
         <div class="stack-bar">${conf.map(([k, n]) => n ? `<i class="c-${k}" style="flex:${n}">${n}</i>` : '').join('')}</div>
         <div class="small muted" style="margin-top:6px">${conf.map(([k, n]) => `${CONF[k][0].replace('Confiance ', '')} : ${n}`).join(' · ')}</div>
         ${excep ? '' : '<p class="small" style="margin:8px 0 0">Aucune opportunité exceptionnelle : il faut à la fois un score élevé, une confiance au moins moyenne et une vérification partielle.</p>'}</div>
+      <div class="card"><h3>Scores des opportunités</h3><p class="hint" style="margin:-4px 0 10px">Sur 100 · touchez une barre pour ouvrir la fiche</p>
+        ${Charts.barres(opps.map((o) => ({ label: o.titre, value: total(o), href: '#/opportunite/' + enc(o.id), note: VERIF[o.verification][0] })), { max: 100, seuil: Store.settings().seuilExceptionnel, seuilLabel: 'Seuil « exceptionnelle » : ' + Store.settings().seuilExceptionnel + '/100', aria: 'Scores des opportunités sur 100' })}</div>
+      <div class="grille-2">
+        <div class="card"><h3>Par domaine</h3>${Charts.barres(Charts.compter(opps, (o) => o.domaine), { court: 30, format: (v) => v, aria: 'Nombre d’opportunités par domaine' })}</div>
+        <div class="card"><h3>Par pays ou zone</h3>${Charts.barres(Charts.compter(opps, (o) => o.pays || o.zone), { court: 30, aria: 'Nombre d’opportunités par pays ou zone' })}</div>
+      </div>
       ${needBackup ? '<a class="card warn" href="#/parametres" style="display:block;text-decoration:none;color:inherit"><b>Pensez à sauvegarder vos projets</b><div class="small">Aucune sauvegarde depuis plus de 14 jours. Touchez ici.</div></a>' : ''}
       <div class="section-title">Nouvelles tendances</div>
       ${(r.tendances || []).slice(0, 3).map((t) => `<div class="card"><div class="row between"><b>${esc(t.titre)}</b></div><p class="small" style="margin:6px 0">${esc(t.texte)}${srcLink(t.source)}</p>${natureTag(t.nature)}</div>`).join('')}
@@ -471,7 +480,13 @@
         ${sorted(r).map((o, i) => oppCard(o, i + 1, idx)).join('')}
         <div class="btns"><button class="btn" data-pdf="${esc(r.id)}">Exporter en PDF</button><button class="btn sec" data-exportreport="${esc(r.id)}">Télécharger ce rapport</button><button class="btn sec" data-copyreport="${esc(r.id)}">Copier ce rapport</button></div>`;
     }
-    return `<p class="muted small">Les opportunités déjà présentées sont détectées automatiquement.</p>
+    const chrono = DATA.reports.slice().reverse();
+    const evol = chrono.length >= 2 ? `<div class="card"><h3>Évolution des rapports</h3><p class="hint" style="margin:-4px 0 0">Score sur 100</p>
+        ${Charts.courbes(chrono.map((r) => new Date(r.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', timeZone: CFG.timezone })),
+          [{ nom: 'Meilleur', valeurs: chrono.map((r) => total(sorted(r)[0])), var: '--serie-1' }, { nom: 'Moyen', valeurs: chrono.map((r) => Math.round(r.opportunites.reduce((t, o) => t + total(o), 0) / r.opportunites.length)), var: '--serie-2' }],
+          { aria: 'Meilleur score et score moyen par rapport' })}
+        <div class="legende"><span><i style="background:var(--serie-1)"></i>Meilleur score</span><span><i style="background:var(--serie-2)"></i>Score moyen</span></div></div>` : '';
+    return `${evol}<p class="muted small">Les opportunités déjà présentées sont détectées automatiquement.</p>
       ${DATA.reports.map((r, idx) => { const s = sorted(r); const dup = r.opportunites.filter((o) => dejaPresentee(o, idx)).length; return `<a class="card opp" href="#/historique/${enc(r.id)}" style="display:block"><div class="row between"><b>${esc(r.titre)}</b>${idx === 0 ? tag('Dernier', 'g') : ''}</div>
         <div class="muted small">${esc(fmtDate(r.date, true))}</div>
         <div class="small" style="margin-top:6px">${r.opportunites.length} opportunités · meilleure note ${total(s[0])}/100${dup ? ' · ' + tag(dup + ' déjà présentée(s)', 'o') : ''}</div></a>`; }).join('')}`;

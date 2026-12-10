@@ -13,6 +13,7 @@ Application web mobile (PWA) de veille d'opportunités business, Sénégal et Af
 | store.js | Stockage des favoris, projets, journal |
 | finance.js | Calculs financiers |
 | app.js | Écrans et navigation |
+| charts.js | Graphiques de l'application (SVG, sans bibliothèque) |
 | pdf.js | Export d'un rapport en PDF, créé sur l'appareil |
 | jspdf.min.js | Bibliothèque jsPDF 4.2.1 (licence MIT, voir jspdf-LICENSE.txt) |
 | fonts/ | Polices Inter et Manrope (licence OFL, voir fonts/OFL-*.txt) |
@@ -128,3 +129,11 @@ polices (Manrope pour les titres, Inter pour le texte), espaces, rayons, ombres,
 - Mode sombre (par défaut), clair ou automatique : Plus › Paramètres › Apparence (réglage par appareil).
 - Mobile : barre d'onglets en bas. Ordinateur (≥ 1024 px) : menu latéral sombre, état actif souligné d'or.
 - Motifs discrets : treillis géométrique inspiré des façades de Diamniadio, frise de triangles dorés sous l'en-tête.
+
+## Graphiques
+
+- Accueil : scores des opportunités (avec le seuil « exceptionnelle »), répartition par domaine et par pays ou zone.
+- Fiche › Finance : résultat mensuel par scénario (barre sous la ligne = perte).
+- Historique : évolution du meilleur score et du score moyen d'un rapport à l'autre.
+- PDF : page « Vue d'ensemble » et graphique des scénarios dans chaque fiche.
+Couleurs des séries : jetons `--serie-1` et `--serie-2`, vérifiés pour le daltonisme en mode clair et sombre.

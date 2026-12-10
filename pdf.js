@@ -80,6 +80,35 @@ window.RapportPDF = (function () {
       doc.setLineWidth(0.2);
     }
 
+    /* ---------- Graphiques (mêmes règles que dans l'application) ---------- */
+    const SERIE1 = [0, 143, 132], SERIE2 = [168, 112, 26];
+    function barresH(items, x0, larg, o = {}) {
+      const max = o.max || Math.max(...items.map((i) => i.value), 1), lw = o.labelW || larg * 0.42, vw = 10, tw = larg - lw - vw - 4, pas = 5.6;
+      items.forEach((it) => {
+        place(pas);
+        police(8); ink(P.texte); doc.text(lignes(it.label, 8, lw - 2)[0] + (lignes(it.label, 8, lw - 2).length > 1 ? '…' : ''), x0, y + 3.6);
+        fill(P.filet); doc.roundedRect(x0 + lw, y + 1.4, tw, 2.6, 1.3, 1.3, 'F');
+        fill(SERIE1); doc.roundedRect(x0 + lw, y + 1.4, Math.max(tw * it.value / max, 1.2), 2.6, 1.3, 1.3, 'F');
+        if (o.seuil != null) { draw(SERIE2); doc.setLineWidth(0.4); doc.setLineDashPattern([0.8, 0.6], 0); const xs = x0 + lw + tw * o.seuil / max; doc.line(xs, y + 0.4, xs, y + 5); doc.setLineDashPattern([], 0); doc.setLineWidth(0.2); }
+        police(8, true); ink(P.texte); doc.text(String(o.fmt ? o.fmt(it.value) : it.value), x0 + larg, y + 3.6, { align: 'right' });
+        y += pas;
+      });
+      if (o.seuilLabel) { place(5); draw(SERIE2); doc.setLineWidth(0.4); doc.setLineDashPattern([0.8, 0.6], 0); doc.line(x0, y + 2.6, x0 + 5, y + 2.6); doc.setLineDashPattern([], 0); doc.setLineWidth(0.2); police(7.5); ink(P.gris); doc.text(net(o.seuilLabel), x0 + 7, y + 3.4); y += 5; }
+    }
+    function colonnes(items, x0, larg, h, fmt) {
+      place(h + 4);
+      const maxV = Math.max(0, ...items.map((i) => i.value)), minV = Math.min(0, ...items.map((i) => i.value)), amp = (maxV - minV) || 1;
+      const haut = 6, bas = 12, utile = h - haut - bas, Y = (v) => y + haut + (maxV - v) / amp * utile, y0 = Y(0), pas = larg / items.length, bw = Math.min(22, pas * 0.45);
+      draw(P.filet); doc.setLineWidth(0.3); doc.line(x0, y0, x0 + larg, y0); doc.setLineWidth(0.2);
+      items.forEach((it, i) => {
+        const cx = x0 + pas * i + pas / 2, yv = Y(it.value), neg = it.value < 0, hh = Math.max(Math.abs(y0 - yv), 0.6);
+        fill(neg ? P.terre : SERIE1); doc.roundedRect(cx - bw / 2, neg ? y0 : yv, bw, hh, 1, 1, 'F');
+        police(8.5, true); ink(P.texte); doc.text(net(fmt(it.value)), cx, neg ? y0 + hh + 4 : yv - 1.5, { align: 'center' });
+        police(7.5); ink(P.gris); doc.text(net(it.label), cx, y + h - 1, { align: 'center' });
+      });
+      y += h + 2;
+    }
+
     /* ---------- Couverture ---------- */
     fond();
     fill(P.nuit); doc.rect(0, 0, 210, 70, 'F');
@@ -112,6 +141,17 @@ window.RapportPDF = (function () {
     police(8.8, 'italic'); ink([150, 70, 20]); doc.text(la, L + 6, y + 4.6); y += ha + 4;
 
     /* ---------- Classement : une carte par opportunité ---------- */
+    /* ---------- Vue d'ensemble en graphiques ---------- */
+    titre('Vue d’ensemble');
+    sousTitre('Scores des opportunités (sur 100)');
+    barresH(opps.map((o) => ({ label: o.titre, value: total(o) })), L, W, { max: 100, seuil: 85, seuilLabel: 'Seuil « exceptionnelle » : 85/100', labelW: 92 });
+    const compter = (f) => { const m = new Map(); opps.forEach((o) => { const k = f(o); if (k) m.set(k, (m.get(k) || 0) + 1); }); return [...m].map(([label, value]) => ({ label, value })).sort((a, b) => b.value - a.value); };
+    const parDom = compter((o) => o.domaine), parPays = compter((o) => o.pays || o.zone);
+    place(Math.max(parDom.length, parPays.length) * 5.6 + 16); const yCols = y + 2; y = yCols;
+    sousTitre('Par domaine'); const yD0 = y; barresH(parDom, L, W / 2 - 6, { labelW: 50 }); const yD = y;
+    y = yCols; police(10.5, true); ink(P.indigo); fill(P.ocre); doc.rect(L + W / 2 + 4, y + 2.1, 1.2, 3.6, 'F'); doc.text(net('Par pays ou zone'), L + W / 2 + 7.5, y + 5.2); y = yD0;
+    barresH(parPays, L + W / 2 + 4, W / 2 - 4, { labelW: 46 }); y = Math.max(y, yD) + 2;
+
     titre('Classement des opportunités');
     opps.forEach((o, i) => {
       const n = total(o), top = (r.top3 || []).includes(o.id);
@@ -181,6 +221,8 @@ window.RapportPDF = (function () {
           doc.text(net(s.roiMois ? `retour en ${Math.ceil(s.roiMois)} mois` : 'pas de retour sur investissement'), x0 + 4, y + 22);
         });
         y += 29;
+        texte('Résultat mensuel selon le scénario (FCFA, hypothèses)', { taille: 8.5, gras: true, couleur: P.gris, apres: 0.5 });
+        colonnes(['prudent', 'realiste', 'optimiste'].map((k, i) => ({ label: ['Prudent', 'Réaliste', 'Optimiste'][i], value: Fin.scenario(d, k).resultat })), L + 20, W - 40, 42, (v) => fcfa(v));
         const s = Fin.scenario(d, 'realiste');
         if (s.seuilClients) texte(`Seuil de rentabilité : environ ${s.seuilClients} client(s) actif(s) par mois.`, { taille: 9, gras: true, couleur: P.indigo });
         texte('Investissement de départ', { taille: 9, gras: true, apres: 0.3 });
