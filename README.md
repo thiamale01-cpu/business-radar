@@ -137,3 +137,16 @@ polices (Manrope pour les titres, Inter pour le texte), espaces, rayons, ombres,
 - Historique : évolution du meilleur score et du score moyen d'un rapport à l'autre.
 - PDF : page « Vue d'ensemble » et graphique des scénarios dans chaque fiche.
 Couleurs des séries : jetons `--serie-1` et `--serie-2`, vérifiés pour le daltonisme en mode clair et sombre.
+
+## Envoi des rapports par e-mail
+
+Chaque rapport est aussi envoyé par e-mail (top 3, autres opportunités, tendances, lien vers le rapport complet), une seule fois par rapport.
+
+1. **Mot de passe d'application Gmail** : compte Google › Sécurité › Validation en deux étapes (à activer si besoin) › Mots de passe des applications › créer « Business Radar ». Google affiche 16 lettres.
+2. **Secrets GitHub** : Settings › Secrets and variables › Actions › New repository secret :
+   - `GMAIL_ADRESSE` : l'adresse Gmail qui envoie ;
+   - `GMAIL_MOT_DE_PASSE_APPLI` : les 16 lettres ;
+   - `MAIL_DESTINATAIRE` (facultatif) : une autre adresse de réception. Sans lui, l'e-mail arrive sur `GMAIL_ADRESSE`.
+3. **Essai** : Actions › **E-mail** › Run workflow renvoie le dernier rapport, même ancien.
+
+Sans ces secrets, l'étape e-mail ne fait rien et le rapport est publié normalement.

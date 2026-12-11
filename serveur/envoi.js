@@ -43,7 +43,7 @@ export async function traiter({ db, envoyer, mode, now = new Date(), log = conso
         if (a.mort || faits.has(k)) continue;
         if (await pousser(a, m)) {
           faits.add(k);
-          await suivi.set({ faits: [...faits], maj: now.toISOString() });  // aussitôt, pour éviter les doublons
+          await suivi.set({ faits: [...faits], maj: now.toISOString() }, { merge: true });  // aussitôt, pour éviter les doublons
         }
       }
     }
