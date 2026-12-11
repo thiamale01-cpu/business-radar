@@ -57,16 +57,7 @@ function sourcer(x, ids) {
   return { nature: n, source: n === 'fait' || n === 'estimation' ? s : null };
 }
 
-export const PLUSIEURS = 'Plusieurs pays', AILLEURS = 'Hors Afrique de l’Ouest';
-/* Le pays fait foi : la zone est recalculée pour rester cohérente */
-function placer(o, paysAO, zones) {
-  const pays = paysAO.includes(o.pays) || o.pays === PLUSIEURS ? o.pays : AILLEURS;
-  if (pays === 'Sénégal') return { pays, zone: 'Sénégal' };
-  if (pays !== AILLEURS) return { pays, zone: zones[1] };
-  return { pays, zone: zones.slice(2).includes(o.zone) ? o.zone : zones[zones.length - 1] };
-}
-
-export function controlerListe(brut, { sources, domaines, zones, paysAO = [], dejaVus, idRapport, quotaIA = 0 }) {
+export function controlerListe(brut, { sources, domaines, zones, dejaVus, idRapport }) {
   const ids = new Map(sources.map((s) => [s.id, s]));
   const vus = new Set(dejaVus.map(norm));
   const opportunites = [];
@@ -78,7 +69,7 @@ export function controlerListe(brut, { sources, domaines, zones, paysAO = [], de
     const citees = [...new Set(preuves.map((p) => p.source))].map((i) => ids.get(i));
     const editeurs = new Set(citees.map((s) => s.editeur));
     opportunites.push({
-      titre, ia: o.ia === true, domaine: o.domaine, ...(paysAO.length ? placer(o, paysAO, zones) : { zone: o.zone }), resume: txt(o.resume, 600),
+      titre, domaine: o.domaine, zone: o.zone, resume: txt(o.resume, 600),
       verification: preuves.length ? 'partielle' : 'idee-ia',                    // « verifiee » est réservé au terrain
       confiance: editeurs.size >= 2 && citees.some((s) => s.fiabilite !== 'faible') ? 'moyenne' : 'faible',
       scores: Object.fromEntries(Object.entries(MAX).map(([k, m]) => [k, entier(o.scores?.[k], 0, m)])),
@@ -88,18 +79,11 @@ export function controlerListe(brut, { sources, domaines, zones, paysAO = [], de
   }
   if (opportunites.length < 5) throw new Error(`seulement ${opportunites.length} opportunité(s) exploitable(s) : rapport non publié.`);
   opportunites.sort((a, b) => total(b) - total(a));
-  /* Quota IA : si besoin, les meilleures idées IA hors du top 10 remplacent les plus faibles des autres */
-  const retenues = opportunites.slice(0, 10), reserve = opportunites.slice(10).filter((o) => o.ia);
-  for (let i = retenues.length - 1; i >= 0 && reserve.length && retenues.filter((o) => o.ia).length < quotaIA; i--) {
-    if (!retenues[i].ia) retenues[i] = reserve.shift();
-  }
-  opportunites.splice(0, opportunites.length, ...retenues.sort((a, b) => total(b) - total(a)));
-  const quota = { demande: quotaIA, obtenu: opportunites.filter((o) => o.ia).length };
+  opportunites.splice(10);
   opportunites.forEach((o, i) => { o.id = `${idRapport}-${i + 1}`; });
   const tendances = tab(brut.tendances, 6).filter((t) => t.titre && domaines.includes(t.domaine))
     .map((t) => ({ titre: txt(t.titre, 140), texte: txt(t.texte, 600), domaine: t.domaine, ...sourcer(t, ids) }));
-  const horsSenegal = opportunites.filter((o) => o.zone === zones[1]).length;
-  return { opportunites, tendances, quotaIA: quota, horsSenegal };
+  return { opportunites, tendances };
 }
 
 export function controlerFiche(f, o, { sources, budgetMax }) {
