@@ -6,6 +6,7 @@ window.RapportPDF = (function () {
   const VERIF = { 'idee-ia': "Idée générée par l'IA – non vérifiée", partielle: 'Partiellement vérifiée', verifiee: 'Vérifiée sur le terrain' };
   const CONF = { faible: 'Confiance faible', moyenne: 'Confiance moyenne', elevee: 'Confiance élevée' };
   const NATURE = { fait: 'Fait sourcé', estimation: 'Estimation', hypothese: 'Hypothèse', 'a-confirmer': 'À confirmer' };
+  const SCORES_INT = { demande: ['Potentiel commercial au Sénégal', 25], rentabilite: ['Facilité de reproduction avec l’IA', 20], facilite: ['Faible investissement initial', 15], concurrence: ['Rapidité de lancement', 15], croissance: ['Expansion africaine', 15], adequation: ['Avantage concurrentiel', 10] };
   const SCORES = { demande: ['Demande du marché', 25], rentabilite: ['Rentabilité', 20], facilite: ['Facilité de lancement', 15], concurrence: ['Concurrence (15 = faible)', 15], croissance: ['Potentiel de croissance', 15], adequation: ['Adéquation avec vos moyens', 10] };
   const IA_DOM = 'Intelligence artificielle et automatisation';
 
@@ -194,7 +195,8 @@ window.RapportPDF = (function () {
       if (o.resume) texte(o.resume, { apres: 3 });
 
       sousTitre('Score détaillé');
-      Object.entries(SCORES).forEach(([k, [lib, max]]) => {
+      if (o.inspiration && o.inspiration.nom) texte(`Innovation d’origine : ${o.inspiration.nom}${o.inspiration.entreprise && o.inspiration.entreprise !== o.inspiration.nom ? ' (' + o.inspiration.entreprise + ')' : ''}${o.inspiration.pays ? ', ' + o.inspiration.pays : ''}${o.inspiration.description ? '. ' + o.inspiration.description : ''}`, { taille: 9, italique: true, couleur: P.gris, apres: 2 });
+      Object.entries(r.type === 'international' ? SCORES_INT : SCORES).forEach(([k, [lib, max]]) => {
         const v = o.scores?.[k] ?? 0; place(12);
         police(8.8, true); ink(P.texte); doc.text(net(lib), L + 3, y + 3); doc.text(`${v}/${max}`, L + W, y + 3, { align: 'right' });
         fill(P.filet); doc.roundedRect(L + 62, y + 0.9, W - 76, 2.4, 1.2, 1.2, 'F'); fill(tonScore(v / max * 100)); doc.roundedRect(L + 62, y + 0.9, (W - 76) * v / max, 2.4, 1.2, 1.2, 'F');

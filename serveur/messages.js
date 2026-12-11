@@ -27,7 +27,7 @@ export function messagesPour(r, settings = {}) {
   if (notif.rapports) {
     const n = opps.length;
     out.push({
-      cle: 'rapport', title: 'Nouveau rapport Business Radar',
+      cle: 'rapport', title: r.type === 'international' ? 'Nouveau Radar international' : 'Nouveau rapport Business Radar',
       body: `${n} opportunité${n > 1 ? 's' : ''}. En tête : ${couper(opps[0].titre, 80)} (${total(opps[0])}/100, ${statut(opps[0])}).`,
       url: lienRapport
     });

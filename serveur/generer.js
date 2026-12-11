@@ -8,7 +8,11 @@ import { getFirestore } from 'firebase-admin/firestore';
 import { generer } from './rapport.js';
 
 function stop(m) { console.error('ERREUR : ' + m); process.exit(1); }
-const { FIREBASE_SERVICE_ACCOUNT, ANTHROPIC_API_KEY, FORCE } = process.env;
+const { FIREBASE_SERVICE_ACCOUNT, ANTHROPIC_API_KEY, FORCE, TYPE } = process.env;
+/* « auto » : le lundi, Radar international ; les autres jours, rapport Sénégal et Afrique. */
+const type = !TYPE || TYPE === 'auto' ? (new Date().getUTCDay() === 1 ? 'international' : 'local') : TYPE;
+if (!['local', 'international'].includes(type)) stop('TYPE doit valoir auto, local ou international.');
+console.log('Type de rapport : ' + type);
 if (!ANTHROPIC_API_KEY) stop('le secret ANTHROPIC_API_KEY est absent.');
 if (!FIREBASE_SERVICE_ACCOUNT) stop('le secret FIREBASE_SERVICE_ACCOUNT est absent.');
 
@@ -23,7 +27,7 @@ try {
     db: getFirestore(initializeApp({ credential: cert(compte) })),
     client: new Anthropic({ apiKey: ANTHROPIC_API_KEY.trim(), maxRetries: 3 }),
     domaines: [...ctx.window.BR_DATA.domaines], zones: [...ctx.window.BR_DATA.zones], quotaIA: ctx.window.BR_CONFIG.quotaIA ?? 3, quotaHorsSenegal: ctx.window.BR_CONFIG.quotaHorsSenegal ?? 4,
-    paysAO: [...(ctx.window.BR_DATA.paysAO || [])], force: FORCE === 'oui'
+    paysAO: [...(ctx.window.BR_DATA.paysAO || [])], force: FORCE === 'oui', type
   });
 } catch (e) {
   stop(e.status === 401 ? 'clé API Claude refusée : vérifiez ANTHROPIC_API_KEY.' : e.message);

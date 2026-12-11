@@ -1,0 +1,1074 @@
+{
+  "id": "gtor-2026-12-11",
+  "type": "international",
+  "demo": false,
+  "date": "2026-12-11T18:37:00Z",
+  "titre": "Radar international du 11 décembre 2026 – édition n°1",
+  "top3": [
+    "gtor-2026-12-11-1",
+    "gtor-2026-12-11-2",
+    "gtor-2026-12-11-3"
+  ],
+  "opportunites": [
+    {
+      "id": "gtor-2026-12-11-1",
+      "titre": "Kayit – pré-comptabilité par WhatsApp pour cabinets comptables",
+      "ia": true,
+      "domaine": "Services aux entreprises",
+      "domaine2": "Intelligence artificielle et automatisation",
+      "zone": "Sénégal",
+      "pays": "Sénégal",
+      "resume": "Les clients d'un cabinet comptable envoient factures et reçus en photo sur WhatsApp. L'IA les lit, propose les écritures SYSCOHADA (NINEA, TVA 18 %), le comptable valide et exporte vers son logiciel. Abonnement mensuel payé par le cabinet.",
+      "verification": "partielle",
+      "confiance": "moyenne",
+      "inspiration": {
+        "nom": "Bakuraku",
+        "entreprise": "LayerX",
+        "pays": "Japon",
+        "description": "Lecture IA des factures et reçus, écritures et paiements générés automatiquement.",
+        "source": "SG261211-1"
+      },
+      "scores": {
+        "demande": 21,
+        "rentabilite": 17,
+        "facilite": 13,
+        "concurrence": 12,
+        "croissance": 14,
+        "adequation": 7
+      },
+      "justifications": {
+        "demande": "Près de 300 cabinets ONECCA (fait) et un fort déficit de comptables face à 400 000 entreprises (fait) : acheteur concentré, gain mesurable en heures de saisie.",
+        "rentabilite": "Chaîne simple : WhatsApp Cloud API, n8n, API IA de vision, Supabase. Aucun modèle propriétaire. La fiabilité sur reçus manuscrits reste l'enjeu.",
+        "facilite": "MVP estimé à 200 000 FCFA, sans matériel.",
+        "concurrence": "MVP concierge en 2 semaines, mais les cabinets décident lentement et exigent de la fiabilité.",
+        "croissance": "Le référentiel SYSCOHADA est commun à 17 pays OHADA.",
+        "adequation": "Aucun outil local « WhatsApp d'abord » trouvé ; avantage facile à copier si non défendu par la qualité et les intégrations."
+      },
+      "preuves": [
+        {
+          "texte": "L'ONECCA revendique près de 300 cabinets et environ 3 000 professionnels.",
+          "source": "SG261211-12"
+        },
+        {
+          "texte": "Le vice-président de l'ONECCA évoque 300 experts pour 400 000 entreprises.",
+          "source": "SG261211-13"
+        },
+        {
+          "texte": "Bakuraku (LayerX) compte plus de 20 000 entreprises clientes au Japon.",
+          "source": "SG261211-3"
+        }
+      ],
+      "detail": {
+        "besoin": "Les pièces comptables arrivent en vrac et en retard ; elles sont saisies à la main et réclamées par téléphone. Le cabinet perd des heures de saisie à faible valeur. Besoin à confirmer par 10 entretiens.",
+        "clients": [
+          "Petits et moyens cabinets comptables de Dakar (3 à 20 collaborateurs)",
+          "Comptables agréés indépendants",
+          "Centres de gestion agréés",
+          "Plus tard : cabinets de Côte d’Ivoire et du Mali"
+        ],
+        "concurrence": [
+          "Saisie manuelle par aides-comptables",
+          "Modules OCR de Sage ou Odoo",
+          "Développements sur mesure (6 à 18 M FCFA selon une agence locale, non vérifié)",
+          "Aucun outil local « WhatsApp d’abord » trouvé"
+        ],
+        "positionnement": "Le client du cabinet n'installe rien : il envoie ses pièces sur WhatsApp. Adaptations : reçus thermiques et factures manuscrites, NINEA, TVA 18 %, messages en français et en wolof, export vers les logiciels locaux. L'IA lit l'image, extrait les champs, propose l'imputation, détecte les doublons et liste les pièces manquantes ; le comptable valide toujours.",
+        "prix": [
+          {
+            "offre": "Jusqu’à 800 pièces par mois",
+            "prix": "40 000 FCFA / mois",
+            "nature": "hypothese",
+            "source": null
+          },
+          {
+            "offre": "Jusqu’à 2 000 pièces par mois",
+            "prix": "75 000 FCFA / mois",
+            "nature": "hypothese",
+            "source": null
+          },
+          {
+            "offre": "Au-delà de 2 000 pièces",
+            "prix": "35 FCFA / pièce",
+            "nature": "hypothese",
+            "source": null
+          }
+        ],
+        "modele": "À l'étranger : abonnement SaaS par entreprise (Bakuraku). Ici : abonnement mensuel par cabinet selon le volume, encaissé par Wave via Qualité Plus. Outils : WhatsApp Cloud API, n8n auto-hébergé, API IA de vision, Supabase, export CSV/Excel.",
+        "investissement": [
+          {
+            "poste": "VPS n8n (2 mois)",
+            "montant": 20000,
+            "nature": "estimation",
+            "source": null
+          },
+          {
+            "poste": "Crédit API IA",
+            "montant": 30000,
+            "nature": "estimation",
+            "source": null
+          },
+          {
+            "poste": "Numéro dédié et domaine",
+            "montant": 10000,
+            "nature": "estimation",
+            "source": null
+          },
+          {
+            "poste": "Déplacements et rendez-vous cabinets",
+            "montant": 40000,
+            "nature": "estimation",
+            "source": null
+          },
+          {
+            "poste": "Supports de démonstration",
+            "montant": 25000,
+            "nature": "estimation",
+            "source": null
+          },
+          {
+            "poste": "Déclaration CDP et modèle de contrat",
+            "montant": 25000,
+            "nature": "estimation",
+            "source": null
+          },
+          {
+            "poste": "Réserve",
+            "montant": 50000,
+            "nature": "estimation",
+            "source": null
+          }
+        ],
+        "charges": [
+          {
+            "poste": "Hébergement (VPS, Supabase)",
+            "montant": 15000,
+            "nature": "estimation",
+            "source": null
+          },
+          {
+            "poste": "API IA",
+            "montant": 20000,
+            "nature": "estimation",
+            "source": null
+          },
+          {
+            "poste": "Messages WhatsApp au-delà de 1 000 gratuits",
+            "montant": 5000,
+            "nature": "estimation",
+            "source": null
+          },
+          {
+            "poste": "Déplacements et prospection",
+            "montant": 20000,
+            "nature": "estimation",
+            "source": null
+          }
+        ],
+        "hypotheses": {
+          "panier": 60000,
+          "coutVariable": 0.1,
+          "clients": {
+            "prudent": 5,
+            "realiste": 10,
+            "optimiste": 15
+          },
+          "libellePanier": "Abonnement moyen par cabinet et par mois"
+        },
+        "informations": [
+          {
+            "texte": "Depuis le 1er octobre 2026, les réponses WhatsApp sont facturées au-delà de 1 000 gratuites par numéro et par mois.",
+            "nature": "fait",
+            "source": "SG261211-10"
+          },
+          {
+            "texte": "Tarif « Rest of Africa » : environ 0,004 $ par message de service ou utilitaire, 0,0225 $ par message marketing.",
+            "nature": "fait",
+            "source": "SG261211-11"
+          },
+          {
+            "texte": "Un aide-comptable saisirait 250 à 350 pièces par jour ; l'IA lirait 92 à 98 % des pièces locales après entraînement (chiffres d'une agence, sans source).",
+            "nature": "estimation",
+            "source": "SG261211-18"
+          },
+          {
+            "texte": "Coût IA estimé entre 5 et 15 FCFA par pièce : à recalculer sur la grille API du moment.",
+            "nature": "estimation",
+            "source": null
+          },
+          {
+            "texte": "Projection 12 mois : 2 cabinets payants à M3, 5 à M6, 8 à M9, 10 à M12 (≈ 600 000 FCFA/mois). Scénario bas : la moitié.",
+            "nature": "hypothese",
+            "source": null
+          },
+          {
+            "texte": "Obligation et calendrier éventuels de facture électronique par la DGID.",
+            "nature": "a-confirmer",
+            "source": null
+          },
+          {
+            "texte": "Déclaration du traitement de données à la CDP (loi 2008-12).",
+            "nature": "a-confirmer",
+            "source": null
+          },
+          {
+            "texte": "Potentiel africain : Côte d’Ivoire, Mali, Burkina, Bénin, Togo, Cameroun (même référentiel SYSCOHADA).",
+            "nature": "hypothese",
+            "source": null
+          }
+        ],
+        "risques": [
+          {
+            "type": "Opérationnel",
+            "desc": "Erreurs de lecture sur reçus manuscrits ou abîmés.",
+            "p": 2,
+            "i": 3,
+            "mitigation": "Validation humaine obligatoire ; mesurer le taux de lecture sur 200 vraies pièces avant de vendre."
+          },
+          {
+            "type": "Réglementaire",
+            "desc": "Confidentialité des données financières des clients du cabinet.",
+            "p": 2,
+            "i": 3,
+            "mitigation": "Déclaration CDP, contrat de sous-traitance, accès séparé par cabinet."
+          },
+          {
+            "type": "Commercial",
+            "desc": "Cabinets lents à décider et à changer leurs habitudes.",
+            "p": 3,
+            "i": 2,
+            "mitigation": "Démo de 15 minutes sur leurs propres pièces ; 300 pièces gratuites le premier mois."
+          },
+          {
+            "type": "Financier",
+            "desc": "Hausse des tarifs Meta ou du fournisseur d’IA.",
+            "p": 2,
+            "i": 1,
+            "mitigation": "Prix indexé sur le volume de pièces ; fournisseur d’IA interchangeable."
+          },
+          {
+            "type": "Concurrentiel",
+            "desc": "Sage, Odoo ou une agence copient l’offre.",
+            "p": 2,
+            "i": 2,
+            "mitigation": "Avancer vite sur les intégrations locales et la qualité de lecture."
+          }
+        ],
+        "plan": [
+          {
+            "quand": "Jour 1",
+            "action": "Lister 20 cabinets de Dakar (annuaire ONECCA, LinkedIn) ; script d’appel de 3 phrases."
+          },
+          {
+            "quand": "Jours 2 à 5",
+            "action": "10 entretiens de 20 minutes : arrivée des pièces, heures de saisie par mois, prix acceptable."
+          },
+          {
+            "quand": "Jours 3 à 6",
+            "action": "Obtenir 200 pièces réelles anonymisées auprès de 3 cabinets volontaires."
+          },
+          {
+            "quand": "Jours 6 à 8",
+            "action": "Chaîne minimale WhatsApp → n8n → IA → Google Sheets ; mesurer le taux de lecture sans correction."
+          },
+          {
+            "quand": "Jours 9 à 12",
+            "action": "Pilote concierge chez 3 cabinets ; chaque sortie vérifiée avant envoi."
+          },
+          {
+            "quand": "Jours 13 à 14",
+            "action": "Proposition à 40 000 FCFA/mois, premier mois à moitié prix ; décision go / revoir / arrêt."
+          }
+        ],
+        "test": "Budget : moins de 100 000 FCFA, 14 jours. Pilote concierge chez 3 cabinets sur leurs vraies pièces. Continuer si au moins 2 cabinets paient ou signent une lettre d'intention et si 85 % des pièces sont lues sans correction ; arrêter sous 70 % ou sans aucun cabinet intéressé.",
+        "competences": [
+          "Automatisation (n8n, API)",
+          "Bases du plan comptable SYSCOHADA",
+          "Vente B2B aux professions réglementées"
+        ],
+        "cdi": "Entretiens et démonstrations en fin de journée ou le samedi ; pilote concierge le soir. Ne pas lancer avant la fin du test de 90 jours de l'offre maintenance de Qualité Plus, ou le limiter aux entretiens. Facturation via Qualité Plus (activité parallèle autorisée)."
+      }
+    },
+    {
+      "id": "gtor-2026-12-11-2",
+      "titre": "Wooté – secrétaire IA WhatsApp pour cliniques et cabinets privés",
+      "ia": true,
+      "domaine": "Santé et services",
+      "domaine2": "Intelligence artificielle et automatisation",
+      "zone": "Sénégal",
+      "pays": "Sénégal",
+      "resume": "Un agent IA sur le numéro WhatsApp de la clinique répond aux questions, propose des créneaux, confirme, rappelle la veille et prend un acompte Wave. Abonnement mensuel par praticien ou par clinique.",
+      "verification": "partielle",
+      "confiance": "faible",
+      "inspiration": {
+        "nom": "Goodcall et Channel Talk (ALF)",
+        "entreprise": "Goodcall / Channel Corporation",
+        "pays": "États-Unis / Corée du Sud",
+        "description": "Réceptionniste IA pour PME (59 à 199 $/mois) ; agent IA qui résout seul 65 % des demandes clients.",
+        "source": "SG261211-6"
+      },
+      "scores": {
+        "demande": 20,
+        "rentabilite": 18,
+        "facilite": 14,
+        "concurrence": 14,
+        "croissance": 11,
+        "adequation": 5
+      },
+      "justifications": {
+        "demande": "Lignes saturées et rendez-vous non honorés : douleur visible, mais chiffrée seulement par une source commerciale.",
+        "rentabilite": "Agent conversationnel simple à construire avec une API IA, n8n et WhatsApp.",
+        "facilite": "MVP estimé à 150 000 FCFA.",
+        "concurrence": "Lancement le plus rapide des trois : démo possible en une semaine.",
+        "croissance": "Même problème dans toute l’Afrique francophone, mais concurrents déjà présents.",
+        "adequation": "DabaDoc et KENE Health occupent déjà le terrain ; avantage limité au prix et au fait de garder le numéro de la clinique."
+      },
+      "preuves": [
+        {
+          "texte": "Goodcall facture sa réceptionniste IA de 59 à 199 $ par mois et par agent.",
+          "source": "SG261211-6"
+        },
+        {
+          "texte": "L’agent ALF de Channel Talk est utilisé par plus de 3 000 entreprises, avec 65 % de résolution IA en moyenne.",
+          "source": "SG261211-7"
+        }
+      ],
+      "detail": {
+        "besoin": "Les cliniques privées perdent des patients faute de réponse au téléphone et subissent des rendez-vous non honorés. Une agence cite 60 appels par jour dont 40 % sans réponse aux heures de pointe (non sourcé, à vérifier en client mystère).",
+        "clients": [
+          "Cliniques privées de Dakar",
+          "Cabinets dentaires",
+          "Laboratoires d’analyses",
+          "Kinésithérapeutes et ophtalmologues"
+        ],
+        "concurrence": [
+          "DabaDoc (45 000 à 150 000 FCFA/mois selon une agence, à confirmer)",
+          "KENE Health",
+          "Doctena Africa",
+          "Excel + WhatsApp à la main"
+        ],
+        "positionnement": "Pas d'application ni d'annuaire : la clinique garde son numéro et ses patients. L'IA comprend une demande libre en français (wolof écrit plus tard), choisit le créneau et rédige les rappels ; elle ne donne jamais d'avis médical.",
+        "prix": [
+          {
+            "offre": "Par praticien",
+            "prix": "25 000 FCFA / mois",
+            "nature": "hypothese",
+            "source": null
+          },
+          {
+            "offre": "Clinique jusqu’à 5 praticiens",
+            "prix": "60 000 FCFA / mois",
+            "nature": "hypothese",
+            "source": null
+          }
+        ],
+        "modele": "Abonnement mensuel ; acompte patient via lien Wave en option. Outils : WhatsApp Cloud API, n8n, API IA, Google Agenda ou Supabase.",
+        "investissement": [
+          {
+            "poste": "VPS et crédit API IA",
+            "montant": 45000,
+            "nature": "estimation",
+            "source": null
+          },
+          {
+            "poste": "Numéro de test",
+            "montant": 10000,
+            "nature": "estimation",
+            "source": null
+          },
+          {
+            "poste": "Déplacements et démonstrations",
+            "montant": 40000,
+            "nature": "estimation",
+            "source": null
+          },
+          {
+            "poste": "Déclaration CDP",
+            "montant": 25000,
+            "nature": "estimation",
+            "source": null
+          },
+          {
+            "poste": "Réserve",
+            "montant": 30000,
+            "nature": "estimation",
+            "source": null
+          }
+        ],
+        "charges": [
+          {
+            "poste": "Hébergement et API IA",
+            "montant": 25000,
+            "nature": "estimation",
+            "source": null
+          },
+          {
+            "poste": "Messages WhatsApp",
+            "montant": 10000,
+            "nature": "estimation",
+            "source": null
+          },
+          {
+            "poste": "Prospection",
+            "montant": 15000,
+            "nature": "estimation",
+            "source": null
+          }
+        ],
+        "hypotheses": {
+          "panier": 30000,
+          "coutVariable": 0.12,
+          "clients": {
+            "prudent": 7,
+            "realiste": 15,
+            "optimiste": 25
+          },
+          "libellePanier": "Abonnement moyen par client et par mois"
+        },
+        "informations": [
+          {
+            "texte": "Prix des concurrents (DabaDoc, KENE Health, Doctena) donnés par une agence sans référence.",
+            "nature": "estimation",
+            "source": "SG261211-17"
+          },
+          {
+            "texte": "Les réponses WhatsApp sont facturées depuis octobre 2026 au-delà de 1 000 par mois et par numéro.",
+            "nature": "fait",
+            "source": "SG261211-10"
+          },
+          {
+            "texte": "Projection : 3 clients à M3, 7 à M6, 15 à M12 (≈ 450 000 FCFA/mois).",
+            "nature": "hypothese",
+            "source": null
+          },
+          {
+            "texte": "Obligations CDP pour un traitement limité aux rendez-vous (sans dossier médical).",
+            "nature": "a-confirmer",
+            "source": null
+          }
+        ],
+        "risques": [
+          {
+            "type": "Réglementaire",
+            "desc": "Données de santé.",
+            "p": 2,
+            "i": 3,
+            "mitigation": "Stocker le minimum : nom, téléphone, créneau. Aucun dossier médical."
+          },
+          {
+            "type": "Concurrentiel",
+            "desc": "Concurrents déjà installés.",
+            "p": 3,
+            "i": 2,
+            "mitigation": "Prix d’entrée plus bas et numéro existant conservé."
+          },
+          {
+            "type": "Commercial",
+            "desc": "Problème moins aigu que prévu.",
+            "p": 2,
+            "i": 2,
+            "mitigation": "Test client mystère avant de construire."
+          }
+        ],
+        "plan": [
+          {
+            "quand": "Semaine 1",
+            "action": "Appeler 20 cliniques en client mystère ; compter les appels sans réponse."
+          },
+          {
+            "quand": "Semaine 2",
+            "action": "Démo sur un numéro de test."
+          },
+          {
+            "quand": "Semaine 3",
+            "action": "2 pilotes gratuits d’un mois."
+          },
+          {
+            "quand": "Semaine 4",
+            "action": "Mesurer les RDV pris par l’agent et les absences évitées ; proposition payante."
+          }
+        ],
+        "test": "Client mystère sur 20 cliniques, coût quasi nul. Si moins de 20 % des appels restent sans réponse, le problème est moins aigu que prévu : arrêter.",
+        "competences": [
+          "Conception de conversations",
+          "Automatisation n8n",
+          "Vente aux professionnels de santé"
+        ],
+        "cdi": "Appels client mystère et démonstrations en fin de journée ; pilotes suivis à distance."
+      }
+    },
+    {
+      "id": "gtor-2026-12-11-3",
+      "titre": "Pointal – planning et pointage WhatsApp pour sociétés de gardiennage",
+      "ia": false,
+      "domaine": "Services aux entreprises",
+      "zone": "Sénégal",
+      "pays": "Sénégal",
+      "resume": "Planning des rotations jour/nuit, prise de poste par WhatsApp (QR code ou position au moment du pointage), alerte si un poste n'est pas pris, rapport mensuel de présence envoyé au client final. Prix par agent et par mois.",
+      "verification": "partielle",
+      "confiance": "moyenne",
+      "inspiration": {
+        "nom": "StaffAny",
+        "entreprise": "StaffAny",
+        "pays": "Singapour",
+        "description": "Planning et administration RH pour PME à main-d’œuvre horaire ; solution subventionnée à 50 % à Singapour.",
+        "source": "SG261211-4"
+      },
+      "scores": {
+        "demande": 19,
+        "rentabilite": 16,
+        "facilite": 13,
+        "concurrence": 12,
+        "croissance": 12,
+        "adequation": 8
+      },
+      "justifications": {
+        "demande": "Des centaines d’entreprises de gardiennage ; litiges sur les heures et arriérés de salaires signalés.",
+        "rentabilite": "Automatisation simple ; l'IA sert surtout aux résumés et à la détection d'anomalies.",
+        "facilite": "MVP estimé à 200 000 FCFA.",
+        "concurrence": "Vente au dirigeant, pilote sur un site : cycle plus long.",
+        "croissance": "Même structure de marché en Côte d’Ivoire et au Mali.",
+        "adequation": "Votre expérience de la planification d'équipes postées jour/nuit est un vrai avantage."
+      },
+      "preuves": [
+        {
+          "texte": "Le projet de loi n°03/2026 crée une autorité qui délivre les agréments, contrôle et sanctionne les sociétés de sécurité privée.",
+          "source": "SG261211-14"
+        },
+        {
+          "texte": "L'annuaire GoAfrica liste 271 sociétés de gardiennage et sécurité au Sénégal.",
+          "source": "SG261211-15"
+        },
+        {
+          "texte": "La CSA dénonce des arriérés de salaires et le non-respect de la convention collective dans le gardiennage.",
+          "source": "SG261211-16"
+        }
+      ],
+      "detail": {
+        "besoin": "Absences et retards découverts trop tard, litiges avec les clients sur les heures facturées, paie calculée à la main. La future autorité de contrôle pourrait rendre utiles des preuves de présence (hypothèse).",
+        "clients": [
+          "Sociétés de gardiennage",
+          "Sociétés de nettoyage industriel",
+          "Restauration collective"
+        ],
+        "concurrence": [
+          "Registres papier et appels des superviseurs",
+          "Pointeuses biométriques fixes",
+          "Logiciels RH généralistes peu adaptés aux sites multiples"
+        ],
+        "positionnement": "Rien à installer sur site sauf un QR code ; l'agent pointe avec WhatsApp. Le dirigeant voit les postes non pris en temps réel et envoie un rapport de présence au client final.",
+        "prix": [
+          {
+            "offre": "Par agent et par mois",
+            "prix": "700 FCFA (minimum 40 000 FCFA)",
+            "nature": "hypothese",
+            "source": null
+          }
+        ],
+        "modele": "À l'étranger : abonnement par utilisateur (StaffAny). Ici : prix par agent actif et par mois.",
+        "investissement": [
+          {
+            "poste": "VPS et API",
+            "montant": 40000,
+            "nature": "estimation",
+            "source": null
+          },
+          {
+            "poste": "Impression des QR codes et supports",
+            "montant": 30000,
+            "nature": "estimation",
+            "source": null
+          },
+          {
+            "poste": "Déplacements sur sites",
+            "montant": 50000,
+            "nature": "estimation",
+            "source": null
+          },
+          {
+            "poste": "Juridique (données et géolocalisation)",
+            "montant": 30000,
+            "nature": "estimation",
+            "source": null
+          },
+          {
+            "poste": "Réserve",
+            "montant": 50000,
+            "nature": "estimation",
+            "source": null
+          }
+        ],
+        "charges": [
+          {
+            "poste": "Hébergement et API",
+            "montant": 20000,
+            "nature": "estimation",
+            "source": null
+          },
+          {
+            "poste": "Messages WhatsApp",
+            "montant": 15000,
+            "nature": "estimation",
+            "source": null
+          },
+          {
+            "poste": "Déplacements",
+            "montant": 20000,
+            "nature": "estimation",
+            "source": null
+          }
+        ],
+        "hypotheses": {
+          "panier": 100000,
+          "coutVariable": 0.1,
+          "clients": {
+            "prudent": 2,
+            "realiste": 4,
+            "optimiste": 7
+          },
+          "libellePanier": "Abonnement moyen par société et par mois"
+        },
+        "informations": [
+          {
+            "texte": "Le projet de loi 03/2026 remplacerait la loi de 1978 sur la sécurité privée.",
+            "nature": "fait",
+            "source": "SG261211-14"
+          },
+          {
+            "texte": "StaffAny est une solution pré-approuvée et subventionnée jusqu’à 50 % pour les PME à Singapour.",
+            "nature": "fait",
+            "source": "SG261211-4"
+          },
+          {
+            "texte": "Projection : 1 client à M4, 3 à M8, 4 à M12 (≈ 400 000 FCFA/mois).",
+            "nature": "hypothese",
+            "source": null
+          },
+          {
+            "texte": "Détail des obligations de registres et de cartes professionnelles prévues par la loi.",
+            "nature": "a-confirmer",
+            "source": null
+          },
+          {
+            "texte": "Part des agents équipés d’un smartphone avec données mobiles.",
+            "nature": "a-confirmer",
+            "source": null
+          }
+        ],
+        "risques": [
+          {
+            "type": "Opérationnel",
+            "desc": "Agents sans smartphone ou sans crédit data.",
+            "p": 2,
+            "i": 2,
+            "mitigation": "Pointage par le chef de poste pour toute l’équipe ; USSD plus tard."
+          },
+          {
+            "type": "Commercial",
+            "desc": "Résistance des agents au contrôle ; cycle de vente long.",
+            "p": 2,
+            "i": 2,
+            "mitigation": "Présenter l’outil comme une preuve qui protège aussi la paie des agents."
+          },
+          {
+            "type": "Réglementaire",
+            "desc": "Vie privée et géolocalisation.",
+            "p": 1,
+            "i": 2,
+            "mitigation": "Position seulement au moment du pointage ; information écrite des agents."
+          }
+        ],
+        "plan": [
+          {
+            "quand": "Semaine 1",
+            "action": "5 entretiens avec des directeurs d’exploitation de sociétés de gardiennage."
+          },
+          {
+            "quand": "Semaine 2",
+            "action": "Pointage QR + WhatsApp vers Google Sheets."
+          },
+          {
+            "quand": "Semaine 3",
+            "action": "Pilote sur 1 site et 10 agents."
+          },
+          {
+            "quand": "Semaine 4",
+            "action": "Premier rapport de présence montré au client final de la société."
+          }
+        ],
+        "test": "Demander à 5 sociétés comment elles prouvent aujourd'hui la présence d'un agent à leur client. Si au moins 3 décrivent un litige récent, la douleur est réelle : lancer le pilote.",
+        "competences": [
+          "Planification d’équipes postées",
+          "Automatisation WhatsApp",
+          "Vente B2B"
+        ],
+        "cdi": "Entretiens le samedi ; pilote suivi à distance avec le superviseur de la société."
+      }
+    },
+    {
+      "id": "gtor-2026-12-11-4",
+      "titre": "Prise de commande WhatsApp entre distributeurs et boutiques",
+      "ia": true,
+      "domaine": "Commerce et distribution",
+      "zone": "Sénégal",
+      "pays": "Sénégal",
+      "resume": "Un agent WhatsApp prend les commandes des boutiques pour un distributeur ou grossiste, propose des produits complémentaires et transmet les bons de livraison. Abonnement payé par le distributeur.",
+      "verification": "partielle",
+      "confiance": "faible",
+      "inspiration": {
+        "nom": "Yalo",
+        "entreprise": "Yalo",
+        "pays": "Mexique",
+        "description": "Commerce B2B par WhatsApp entre marques, distributeurs et boutiques (Coca-Cola FEMSA, Nestlé).",
+        "source": "SG261211-8"
+      },
+      "scores": {
+        "demande": 20,
+        "rentabilite": 15,
+        "facilite": 12,
+        "concurrence": 11,
+        "croissance": 13,
+        "adequation": 6
+      },
+      "justifications": {
+        "demande": "Forte demande probable chez les grossistes de Dakar et des régions (hypothèse).",
+        "rentabilite": "Il faut intégrer le catalogue et le stock du distributeur.",
+        "facilite": "MVP plus coûteux à cause des intégrations.",
+        "concurrence": "Cycle de vente plus long.",
+        "croissance": "Modèle exportable en Afrique de l’Ouest.",
+        "adequation": "Avantage faible face aux plateformes de commerce existantes."
+      },
+      "preuves": [
+        {
+          "texte": "Chez Nestlé Mexique, une recommandation par Yalo a augmenté le panier moyen de 5,3 % lors d’un test.",
+          "source": "SG261211-8"
+        }
+      ]
+    },
+    {
+      "id": "gtor-2026-12-11-5",
+      "titre": "Diagnostic des cultures par photo WhatsApp, payé par les vendeurs d’intrants",
+      "ia": true,
+      "domaine": "Agriculture et agroalimentaire",
+      "zone": "Sénégal",
+      "pays": "Sénégal",
+      "resume": "Le producteur envoie une photo de sa culture malade sur WhatsApp et reçoit un diagnostic et un traitement. Le service est financé par un vendeur d'intrants ou une ONG, pas par l'agriculteur.",
+      "verification": "partielle",
+      "confiance": "faible",
+      "inspiration": {
+        "nom": "Plantix",
+        "entreprise": "PEAT GmbH",
+        "pays": "Inde / Allemagne",
+        "description": "Diagnostic des maladies des cultures par photo ; plus de 45 millions d’utilisateurs.",
+        "source": "SG261211-9"
+      },
+      "scores": {
+        "demande": 14,
+        "rentabilite": 13,
+        "facilite": 12,
+        "concurrence": 11,
+        "croissance": 13,
+        "adequation": 6
+      },
+      "justifications": {
+        "demande": "Impact fort, mais l’agriculteur ne paie pas.",
+        "rentabilite": "Images locales à constituer (arachide, mil, oignon).",
+        "facilite": "MVP possible sous 500 000 FCFA avec un partenaire.",
+        "concurrence": "Dépend d’un partenariat.",
+        "croissance": "Besoin présent dans tout le Sahel.",
+        "adequation": "Concurrence d’applications gratuites."
+      },
+      "preuves": [
+        {
+          "texte": "Plantix revendique plus de 45 millions d’utilisateurs et plus de 93 % de précision terrain.",
+          "source": "SG261211-9"
+        }
+      ]
+    }
+  ],
+  "tendances": [
+    {
+      "titre": "Agents vocaux en wolof",
+      "texte": "Kiriku ASR (AI Hub Senegal) publie un modèle de reconnaissance vocale open source pour le wolof ; Bolna traite plus de 200 000 appels par jour en Inde. Horizon 12-24 mois : standard téléphonique IA en wolof.",
+      "nature": "fait",
+      "source": "SG261211-20",
+      "domaine": "Intelligence artificielle et automatisation"
+    },
+    {
+      "titre": "Agents IA intégrés à WhatsApp",
+      "texte": "Meta facture désormais ses propres agents IA sur WhatsApp. Horizon 12 mois : concurrence directe sur les bots simples, il faut se différencier par le métier.",
+      "nature": "fait",
+      "source": "SG261211-24",
+      "domaine": "Intelligence artificielle et automatisation"
+    },
+    {
+      "titre": "Facture électronique obligatoire",
+      "texte": "Au Vietnam, KiotViet accompagne la bascule des petits commerces vers la facture électronique. Si la DGID généralise la facture électronique, la pré-compta automatisée devient un outil de conformité (hypothèse).",
+      "nature": "fait",
+      "source": "SG261211-22",
+      "domaine": "Services aux entreprises"
+    },
+    {
+      "titre": "Scribes médicaux IA à bas prix",
+      "texte": "Le marché américain des scribes médicaux se banalise (offres gratuites). Horizon 24-36 mois : module complémentaire pour cliniques, en français puis en wolof.",
+      "nature": "fait",
+      "source": "SG261211-23",
+      "domaine": "Santé et services"
+    },
+    {
+      "titre": "Commerce B2B conversationnel",
+      "texte": "Yalo digitalise la relation distributeur → boutique au Mexique. Horizon 12-24 mois pour les grossistes sénégalais.",
+      "nature": "fait",
+      "source": "SG261211-8",
+      "domaine": "Commerce et distribution"
+    }
+  ],
+  "sources": [
+    {
+      "id": "SG261211-1",
+      "titre": "LayerX uses AI to cut enterprise back-office workload, scores $100M in Series B",
+      "editeur": "TechCrunch",
+      "url": "https://techcrunch.com/2025/09/01/layerx-uses-ai-to-cut-enterprise-back-office-workload-scores-100m-in-series-b/",
+      "datePublication": "2025-09-01",
+      "dateConsultation": "2026-12-11",
+      "type": "Presse",
+      "fiabilite": "moyenne"
+    },
+    {
+      "id": "SG261211-2",
+      "titre": "LayerX – profil de l’entreprise (Bakuraku)",
+      "editeur": "Sacra",
+      "url": "https://sacra.com/c/layerx",
+      "datePublication": null,
+      "dateConsultation": "2026-12-11",
+      "type": "Site web",
+      "fiabilite": "faible"
+    },
+    {
+      "id": "SG261211-3",
+      "titre": "JR Tokai Consultants adopte Bakuraku (plus de 20 000 entreprises clientes)",
+      "editeur": "PR Times",
+      "url": "https://prtimes.jp/main/html/rd/p/000000627.000036528.html",
+      "datePublication": null,
+      "dateConsultation": "2026-12-11",
+      "type": "Site web",
+      "fiabilite": "faible"
+    },
+    {
+      "id": "SG261211-4",
+      "titre": "StaffAny – solution pré-approuvée (Productivity Solutions Grant)",
+      "editeur": "GoBusiness Singapour",
+      "url": "https://www.gobusiness.gov.sg/productivity-solutions-grant/solutionrepo/201801640G-StffAny-G",
+      "datePublication": null,
+      "dateConsultation": "2026-12-11",
+      "type": "Institutionnel",
+      "fiabilite": "elevee"
+    },
+    {
+      "id": "SG261211-5",
+      "titre": "Singapore-based StaffAny gets $3.4M led by GGV to simplify shift management",
+      "editeur": "TechCrunch",
+      "url": "https://techcrunch.com/2022/01/19/singapore-based-staffany-gets-3-4m-led-by-ggv-to-simplify-shift-management",
+      "datePublication": "2022-01-19",
+      "dateConsultation": "2026-12-11",
+      "type": "Presse",
+      "fiabilite": "moyenne"
+    },
+    {
+      "id": "SG261211-6",
+      "titre": "Goodcall pricing",
+      "editeur": "Lindy",
+      "url": "https://wf.lindy.ai/blog/goodcall-pricing",
+      "datePublication": null,
+      "dateConsultation": "2026-12-11",
+      "type": "Site web",
+      "fiabilite": "faible"
+    },
+    {
+      "id": "SG261211-7",
+      "titre": "Channel Talk – AI agent platform (llms.txt)",
+      "editeur": "Channel Corporation",
+      "url": "https://channel.io/llms.txt",
+      "datePublication": null,
+      "dateConsultation": "2026-12-11",
+      "type": "Site web",
+      "fiabilite": "faible"
+    },
+    {
+      "id": "SG261211-8",
+      "titre": "Yalo – company profile, WhatsApp to checkout",
+      "editeur": "Yespress",
+      "url": "https://yespress.io/yalo",
+      "datePublication": "2026-09-01",
+      "dateConsultation": "2026-12-11",
+      "type": "Site web",
+      "fiabilite": "faible"
+    },
+    {
+      "id": "SG261211-9",
+      "titre": "Plant protection application app: Plantix",
+      "editeur": "ICRISAT",
+      "url": "https://issca.icrisat.org/scalable-solutions/plant-protection-application-app-plantix",
+      "datePublication": null,
+      "dateConsultation": "2026-12-11",
+      "type": "Institutionnel",
+      "fiabilite": "moyenne"
+    },
+    {
+      "id": "SG261211-10",
+      "titre": "WhatsApp Pricing, Billing, and Rebilling Guide (changements du 1er octobre 2026)",
+      "editeur": "GoHighLevel",
+      "url": "https://help.gohighlevel.com/support/solutions/articles/155000001428-whatsapp-pricing-and-billing-full-guide",
+      "datePublication": null,
+      "dateConsultation": "2026-12-11",
+      "type": "Site web",
+      "fiabilite": "faible"
+    },
+    {
+      "id": "SG261211-11",
+      "titre": "WhatsApp pricing updates – tarifs Rest of Africa",
+      "editeur": "Whautomate",
+      "url": "https://whautomate.com/whatsapp-pricing-updates",
+      "datePublication": null,
+      "dateConsultation": "2026-12-11",
+      "type": "Site web",
+      "fiabilite": "faible"
+    },
+    {
+      "id": "SG261211-12",
+      "titre": "Les experts-comptables mobilisés pour un audit exhaustif (ONECCA : près de 300 cabinets)",
+      "editeur": "SenePlus",
+      "url": "https://www.seneplus.com/node/210658",
+      "datePublication": null,
+      "dateConsultation": "2026-12-11",
+      "type": "Presse",
+      "fiabilite": "moyenne"
+    },
+    {
+      "id": "SG261211-13",
+      "titre": "Déficit de techniciens comptables au Sénégal : seuls 300 experts pour 400 000 entreprises",
+      "editeur": "Dakaractu",
+      "url": "https://www.dakaractu.com/Deficit-de-techniciens-comptables-au-Senegal-Seuls-300-experts-pour-400-000-entreprises_a269155.amp.html",
+      "datePublication": null,
+      "dateConsultation": "2026-12-11",
+      "type": "Presse",
+      "fiabilite": "moyenne"
+    },
+    {
+      "id": "SG261211-14",
+      "titre": "Assemblée : ce que contient le projet de loi pour réguler les sociétés de sécurité privée",
+      "editeur": "Seneweb",
+      "url": "https://www.seneweb.com/fr/news/Politique/assemblee-ce-que-contient-le-projet-de-loi-pour-reguler-les-societes-de-securite-privee_n_483923.html",
+      "datePublication": "2026-07-01",
+      "dateConsultation": "2026-12-11",
+      "type": "Presse",
+      "fiabilite": "moyenne"
+    },
+    {
+      "id": "SG261211-15",
+      "titre": "Gardiennage – Sécurité au Sénégal : 271 résultats",
+      "editeur": "GoAfrica Online",
+      "url": "https://www.goafricaonline.com/sn/directory/security-guarding",
+      "datePublication": null,
+      "dateConsultation": "2026-12-11",
+      "type": "Site web",
+      "fiabilite": "faible"
+    },
+    {
+      "id": "SG261211-16",
+      "titre": "Surexploitation d’agents de gardiennage : la CSA interpelle",
+      "editeur": "Dakaractu",
+      "url": "https://www.dakaractu.com/Surexploitation-d-agents-de-gardiennage-La-SONATEL-interpellee-PHOENIX-LOLI-FORCE-CAMUSAT-au-banc-des-accuses_a239123.html",
+      "datePublication": null,
+      "dateConsultation": "2026-12-11",
+      "type": "Presse",
+      "fiabilite": "moyenne"
+    },
+    {
+      "id": "SG261211-17",
+      "titre": "RDV en ligne clinique Sénégal : alternatives Doctolib",
+      "editeur": "Kolonell (blog commercial)",
+      "url": "https://kolonell.com/fr/blog/rdv-en-ligne-clinique-senegal-doctolib-2026",
+      "datePublication": "2026-05-15",
+      "dateConsultation": "2026-12-11",
+      "type": "Source commerciale",
+      "fiabilite": "faible"
+    },
+    {
+      "id": "SG261211-18",
+      "titre": "IA OCR tri factures cabinet comptable Dakar : coût en FCFA",
+      "editeur": "Kolonell (blog commercial)",
+      "url": "https://www.kolonell.com/fr/blog/ia-ocr-tri-factures-cabinet-comptable-dakar-cout-fcfa-2026",
+      "datePublication": null,
+      "dateConsultation": "2026-12-11",
+      "type": "Source commerciale",
+      "fiabilite": "faible"
+    },
+    {
+      "id": "SG261211-19",
+      "titre": "Wave : fin d’un monopole et baisse de 80 % des prix du paiement mobile au Sénégal",
+      "editeur": "TechCabal",
+      "url": "https://techcabal.com/fr/?p=97323",
+      "datePublication": null,
+      "dateConsultation": "2026-12-11",
+      "type": "Presse",
+      "fiabilite": "moyenne"
+    },
+    {
+      "id": "SG261211-20",
+      "titre": "Kiriku ASR : modèle de reconnaissance vocale open source pour le wolof",
+      "editeur": "Hugging Face (AI Hub Senegal)",
+      "url": "https://huggingface.co/AIHubSN/Kiriku-Wolof-ASR",
+      "datePublication": null,
+      "dateConsultation": "2026-12-11",
+      "type": "Site web",
+      "fiabilite": "faible"
+    },
+    {
+      "id": "SG261211-21",
+      "titre": "Bolna nabs $6.3M from General Catalyst for its India-focused voice orchestration platform",
+      "editeur": "TechCrunch",
+      "url": "https://techcrunch.com/2026/01/20/bolna-nabs-6-3-million-from-general-catalyst-for-its-india-focused-voice-orchestration-platform/",
+      "datePublication": "2026-01-20",
+      "dateConsultation": "2026-12-11",
+      "type": "Presse",
+      "fiabilite": "moyenne"
+    },
+    {
+      "id": "SG261211-22",
+      "titre": "KiotViet launches programme to ease e-invoice switch for small businesses",
+      "editeur": "Vietstock",
+      "url": "https://en.vietstock.vn/2025/06/kiotviet-launches-programme-to-ease-e-invoice-switch-for-small-businesses-974-613919.htm",
+      "datePublication": "2025-06-01",
+      "dateConsultation": "2026-12-11",
+      "type": "Presse",
+      "fiabilite": "moyenne"
+    },
+    {
+      "id": "SG261211-23",
+      "titre": "Freed says 20,000 clinicians are using its medical AI scribe, but competition is rising fast",
+      "editeur": "VentureBeat",
+      "url": "https://venturebeat.com/ai/freed-says-20000-clinicians-are-using-its-medical-ai-transcription-scribe-but-competition-is-rising-fast",
+      "datePublication": null,
+      "dateConsultation": "2026-12-11",
+      "type": "Presse",
+      "fiabilite": "moyenne"
+    },
+    {
+      "id": "SG261211-24",
+      "titre": "Pricing on the WhatsApp Business Platform",
+      "editeur": "Meta for Developers",
+      "url": "https://developers.facebook.com/documentation/business-messaging/whatsapp/pricing",
+      "datePublication": null,
+      "dateConsultation": "2026-12-11",
+      "type": "Site web",
+      "fiabilite": "moyenne"
+    }
+  ],
+  "modele": "Rédigé avec Claude dans la conversation (édition manuelle)",
+  "coutUSD": 0,
+  "edition": {
+    "numero": 1,
+    "document": "https://claude.ai/artifact/W3YtyoBX4SxwGSLb7zAXTT",
+    "innovationsEtudiees": 16
+  }
+}

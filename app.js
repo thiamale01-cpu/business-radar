@@ -39,6 +39,12 @@
   const allOpps = () => sorted(current());
   const getOpp = (id) => DATA.reports.map((r) => r.opportunites.find((o) => o.id === id)).find(Boolean);
   const getSrc = (id) => DATA.sources.find((s) => s.id === id);
+  /* Radar international : même score sur 100, critères du Global Tech Opportunity Radar */
+  const reportOf = (o) => DATA.reports.find((r) => r.opportunites.includes(o));
+  const estInter = (r) => !!r && r.type === 'international';
+  const scoresDe = (o) => estInter(reportOf(o)) && DATA.criteresInternational ? DATA.criteresInternational : SCORES;
+  const inspireDe = (o) => o.inspiration && o.inspiration.nom ? `Inspiré de ${o.inspiration.nom}${o.inspiration.pays ? ' (' + o.inspiration.pays + ')' : ''}` : '';
+  const tagInter = (r) => estInter(r) ? tag('🌍 Radar international', 'b') : '';
   const detailed = () => allOpps().filter((o) => o.detail);
   const norm = (t) => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
   const fmtDate = (iso, withTime) => new Date(iso).toLocaleString('fr-FR', Object.assign({ timeZone: CFG.timezone, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }, withTime ? { hour: '2-digit', minute: '2-digit' } : {}));
@@ -110,7 +116,7 @@
         <div class="rank ${top ? 'top' : ''}">${rank}</div>
         <a class="opp grow" href="#/opportunite/${enc(o.id)}">
           <div class="opp-title">${esc(o.titre)}</div>
-          <div>${isExceptionnelle(o) ? tag('Exceptionnelle', 'g') : ''}${top ? tag('Top 3', 'g') : ''}${isIA(o) ? tag('IA', 'b') : ''}${o.pays && o.pays !== 'Sénégal' ? tag(o.pays) : ''}${tag(o.domaine)}${dp ? tag('Déjà présentée', 'o') : tag('Nouvelle', 'n')}</div>
+          ${inspireDe(o) ? `<div class="small muted" style="margin:2px 0 4px">🌍 ${esc(inspireDe(o))}</div>` : ''}<div>${isExceptionnelle(o) ? tag('Exceptionnelle', 'g') : ''}${top ? tag('Top 3', 'g') : ''}${isIA(o) ? tag('IA', 'b') : ''}${o.pays && o.pays !== 'Sénégal' ? tag(o.pays) : ''}${tag(o.domaine)}${dp ? tag('Déjà présentée', 'o') : tag('Nouvelle', 'n')}</div>
         </a>
         ${scoreBlock(o)}
       </div>
@@ -131,8 +137,9 @@
     let h = `<div class="card ${o.verification === 'idee-ia' ? 'warn' : ''}"><b>${esc(VERIF[o.verification][0])}</b> · ${esc(CONF[o.confiance][0])}
       <p class="small" style="margin:6px 0 0">${o.verification === 'idee-ia' ? 'Cette idée n’a fait l’objet d’aucune vérification. Elle sert de point de départ à une étude, pas de décision d’investissement.' : 'Certains éléments sont appuyés par des sources ; les chiffres financiers restent des hypothèses.'}</p></div>
       <div class="card"><p>${esc(o.resume)}</p><div>${tag(o.domaine)}${o.domaine2 ? tag(o.domaine2) : ''}${tag(o.pays || o.zone)}</div></div>
+      ${o.inspiration && o.inspiration.nom ? `<div class="card"><h3>🌍 Innovation d’origine</h3><p style="margin:4px 0"><b>${esc(o.inspiration.nom)}</b>${o.inspiration.entreprise && o.inspiration.entreprise !== o.inspiration.nom ? ' · ' + esc(o.inspiration.entreprise) : ''}${o.inspiration.pays ? ' · ' + esc(o.inspiration.pays) : ''}${srcLink(o.inspiration.source)}</p>${o.inspiration.description ? `<p class="small muted" style="margin:0">${esc(o.inspiration.description)}</p>` : ''}</div>` : ''}
       <div class="card"><h3>Score : ${total(o)} / 100</h3>
-      ${Object.entries(SCORES).map(([k, [lab, max]]) => `<div class="crit"><div class="row between small"><span><b>${lab}</b></span><b>${o.scores[k]} / ${max}</b></div><div class="bar ${o.scores[k] / max < 0.6 ? 'o' : ''}"><i style="width:${o.scores[k] / max * 100}%"></i></div>${o.justifications ? `<div class="small muted">${esc(o.justifications[k])}</div>` : ''}</div>`).join('')}
+      ${Object.entries(scoresDe(o)).map(([k, [lab, max]]) => `<div class="crit"><div class="row between small"><span><b>${lab}</b></span><b>${o.scores[k]} / ${max}</b></div><div class="bar ${o.scores[k] / max < 0.6 ? 'o' : ''}"><i style="width:${o.scores[k] / max * 100}%"></i></div>${o.justifications ? `<div class="small muted">${esc(o.justifications[k])}</div>` : ''}</div>`).join('')}
       ${o.justification ? `<p class="small" style="margin-top:8px"><b>Justification :</b> ${esc(o.justification)}</p>` : ''}
       <p class="muted small" style="margin-top:8px">Le score est une évaluation qualitative. Sa fiabilité dépend du niveau de confiance indiqué ci-dessus.</p></div>`;
     if (!d && o.preuves && o.preuves.length) h += `<div class="card"><h3>Faits sourcés</h3><ul class="small">${o.preuves.map((p) => `<li>${esc(p.texte)}${srcLink(p.source)}</li>`).join('')}</ul></div>`;
@@ -241,10 +248,10 @@
         <div class="card"><h3>Par pays ou zone</h3>${Charts.barres(Charts.compter(opps, (o) => o.pays || o.zone), { court: 30, aria: 'Nombre d’opportunités par pays ou zone' })}</div>
       </div>
       ${needBackup ? '<a class="card warn" href="#/parametres" style="display:block;text-decoration:none;color:inherit"><b>Pensez à sauvegarder vos projets</b><div class="small">Aucune sauvegarde depuis plus de 14 jours. Touchez ici.</div></a>' : ''}
-      <div class="section-title">Nouvelles tendances</div>
+      <div class="section-title">${estInter(r) ? 'Radar des tendances (12 à 36 mois)' : 'Nouvelles tendances'}</div>
       ${(r.tendances || []).slice(0, 3).map((t) => `<div class="card"><div class="row between"><b>${esc(t.titre)}</b></div><p class="small" style="margin:6px 0">${esc(t.texte)}${srcLink(t.source)}</p>${natureTag(t.nature)}</div>`).join('')}
       <a class="btn sec" href="#/tendances">Toutes les tendances</a>
-      <div class="section-title">Top 3 – ${esc(r.titre)}</div>
+      <div class="section-title">Top 3 – ${esc(r.titre)}</div>${estInter(r) ? `<p class="small muted" style="margin:-4px 0 8px">${tagInter(r)} Innovations étrangères reproductibles au Sénégal. Scores selon la grille du radar (potentiel, reproduction par l’IA, investissement, rapidité, expansion, avantage).</p>` : ''}
       ${r.top3.map(getOpp).map((o, i) => oppCard(o, i + 1)).join('')}
       <button class="btn sec" data-pdf="${esc(r.id)}">Exporter ce rapport en PDF</button>
       <div class="section-title">Mon portefeuille de projets</div>
@@ -476,7 +483,7 @@
     if (rid) {
       const idx = DATA.reports.findIndex((r) => r.id === rid); const r = DATA.reports[idx];
       if (!r) return '<div class="empty">Rapport introuvable.</div>';
-      return `<div class="card"><h2>${esc(r.titre)}</h2><div class="muted small">${esc(fmtDate(r.date, true))}</div>${r.demo ? tag('Démonstration', 'o') : ''}</div>
+      return `<div class="card"><h2>${esc(r.titre)}</h2><div class="muted small">${esc(fmtDate(r.date, true))}</div>${r.demo ? tag('Démonstration', 'o') : ''}${tagInter(r)}${r.edition && r.edition.document ? ` <a class="small" href="${esc(r.edition.document)}" target="_blank" rel="noopener">Document complet de l’édition</a>` : ''}</div>
         ${sorted(r).map((o, i) => oppCard(o, i + 1, idx)).join('')}
         <div class="btns"><button class="btn" data-pdf="${esc(r.id)}">Exporter en PDF</button><button class="btn sec" data-exportreport="${esc(r.id)}">Télécharger ce rapport</button><button class="btn sec" data-copyreport="${esc(r.id)}">Copier ce rapport</button></div>`;
     }
@@ -488,7 +495,7 @@
         <div class="legende"><span><i style="background:var(--serie-1)"></i>Meilleur score</span><span><i style="background:var(--serie-2)"></i>Score moyen</span></div></div>` : '';
     return `${evol}<p class="muted small">Les opportunités déjà présentées sont détectées automatiquement.</p>
       ${DATA.reports.map((r, idx) => { const s = sorted(r); const dup = r.opportunites.filter((o) => dejaPresentee(o, idx)).length; return `<a class="card opp" href="#/historique/${enc(r.id)}" style="display:block"><div class="row between"><b>${esc(r.titre)}</b>${idx === 0 ? tag('Dernier', 'g') : ''}</div>
-        <div class="muted small">${esc(fmtDate(r.date, true))}</div>
+        <div class="muted small">${esc(fmtDate(r.date, true))}</div>${tagInter(r)}
         <div class="small" style="margin-top:6px">${r.opportunites.length} opportunités · meilleure note ${total(s[0])}/100${dup ? ' · ' + tag(dup + ' déjà présentée(s)', 'o') : ''}</div></a>`; }).join('')}`;
   };
 

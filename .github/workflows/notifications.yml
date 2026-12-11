@@ -8,11 +8,11 @@ on:
         options: [test, rapport]
         default: test
   schedule:
-    # Mardi et vendredi, heure UTC = heure de Dakar. Plusieurs passages car GitHub
+    # Lundi, mardi et vendredi, heure UTC = heure de Dakar. Plusieurs passages car GitHub
     # peut retarder ou sauter un horaire ; un rapport n'est annoncé qu'une fois.
-    - cron: '7 8 * * 2,5'
-    - cron: '37 8 * * 2,5'
-    - cron: '17 10 * * 2,5'
+    - cron: '7 8 * * 1,2,5'
+    - cron: '37 8 * * 1,2,5'
+    - cron: '17 10 * * 1,2,5'
 permissions:
   contents: read
 concurrency:

@@ -1,4 +1,4 @@
-# BUSINESS RADAR – Version 2.3 (Phase 5)
+# BUSINESS RADAR – Version 3.2 (Radar international)
 
 Application web mobile (PWA) de veille d'opportunités business, Sénégal et Afrique.
 
@@ -55,6 +55,20 @@ Une opportunité n'est « exceptionnelle » que si score ≥ seuil (85 par défa
 - **Au moins 3 opportunités IA sur 10** : l'IA est au cœur de l'offre vendue (champ `ia`, badge 🤖 IA, filtre « 🤖 IA »). Si Claude en propose trop peu, les meilleures idées IA hors du top 10 remplacent les plus faibles ; sinon le manque est signalé dans le journal GitHub.
 - **Toute l'Afrique de l'Ouest** : au moins 4 opportunités hors Sénégal (Côte d'Ivoire, Mali, Burkina Faso, Guinée, Bénin, Togo, Niger, Ghana, Nigeria, Mauritanie, etc.), avec le pays indiqué (champ `pays`, badge 📍, filtre par pays).
 - Réglages : `quotaIA` et `quotaHorsSenegal` dans config.js ; liste des pays dans data.js (`paysAO`).
+
+## Radar international (le lundi, depuis le 11/12/2026)
+
+Chaque lundi vers 06h13 (Dakar), un troisième rapport suit la méthode du « Global Tech Opportunity Radar » : innovations déjà commercialisées en Amérique et en Asie (États-Unis, Canada, Mexique, Brésil, Chine, Inde, Japon, Corée du Sud, Singapour, Indonésie, Vietnam), peu connues en Afrique francophone, et reproductibles au Sénégal avec l'IA pour moins que le « test maxi » des paramètres (500 000 FCFA par défaut).
+
+- 10 opportunités à lancer au Sénégal, chacune liée à son **innovation d'origine** (nom, entreprise, pays, page qui prouve que le produit existe). Sans cette page, l'opportunité est écartée par le code.
+- Grille de score propre au radar, dans les mêmes champs : potentiel commercial au Sénégal 25 · facilité de reproduction avec l'IA 20 · faible investissement 15 · rapidité de lancement 15 · expansion africaine 15 · avantage concurrentiel 10.
+- Tendances = radar des technologies à 12-36 mois. Les innovations déjà présentées ne sont pas reprises.
+- Mardi et vendredi : rapport Sénégal et Afrique, inchangé.
+- Lancement manuel : Actions › Rapport › Run workflow › type `international` (ou `auto` : international le lundi seulement).
+
+## Importer une édition rédigée à la main
+
+Le dossier `serveur/editions/` contient des rapports rédigés hors du générateur, par exemple `radar-international-2026-12-11.json` (édition n°1 : Kayit, Wooté, Pointal). Pour l'ajouter dans l'app : Actions › **Importer une édition** › Run workflow (le nom du fichier est prérempli). Le code vérifie les sources, les notes et l'absence de « vérifiée » avant d'écrire ; l'édition est ensuite annoncée sur l'iPhone et envoyée par e-mail.
 
 ## Sources
 

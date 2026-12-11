@@ -22,6 +22,15 @@ window.BR_DATA = {
   // Pays d'Afrique de l'Ouest couverts (CEDEAO, UEMOA, Mauritanie)
   paysAO: ['Sénégal', 'Côte d’Ivoire', 'Mali', 'Burkina Faso', 'Guinée', 'Bénin', 'Togo', 'Niger', 'Ghana', 'Nigeria', 'Mauritanie', 'Gambie', 'Guinée-Bissau', 'Cap-Vert', 'Liberia', 'Sierra Leone'],
   zones: ['Sénégal', "Afrique de l'Ouest", 'Afrique centrale', 'International (accessible depuis le Sénégal)'],
+  /* Radar international (le lundi) : mêmes champs de score, grille du Global Tech Opportunity Radar */
+  criteresInternational: {
+    demande: ['Potentiel commercial au Sénégal', 25],
+    rentabilite: ['Facilité de reproduction avec l’IA', 20],
+    facilite: ['Faible investissement initial', 15],
+    concurrence: ['Rapidité de lancement', 15],
+    croissance: ['Expansion africaine', 15],
+    adequation: ['Avantage concurrentiel', 10]
+  },
 
   /* ---------- Registre des sources (consultables et datées) ---------- */
   sources: [

@@ -1,0 +1,46 @@
+name: Importer une édition
+# Lancement manuel : enregistre dans l'app une édition rédigée hors du générateur
+# automatique (dossier serveur/editions), puis l'annonce et l'envoie par e-mail.
+on:
+  workflow_dispatch:
+    inputs:
+      fichier:
+        description: "Nom du fichier dans serveur/editions"
+        type: string
+        default: radar-international-2026-12-11.json
+permissions:
+  contents: read
+concurrency:
+  group: rapport
+jobs:
+  importer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: serveur
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+      - name: Contrôler et importer
+        run: node importer.js
+        env:
+          FICHIER: ${{ inputs.fichier }}
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      - name: Annoncer sur l'iPhone
+        run: node envoyer.js
+        env:
+          MODE: rapport
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+      - name: Envoyer par e-mail
+        run: node courriel.js
+        env:
+          MODE: rapport
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          GMAIL_ADRESSE: ${{ secrets.GMAIL_ADRESSE }}
+          GMAIL_MOT_DE_PASSE_APPLI: ${{ secrets.GMAIL_MOT_DE_PASSE_APPLI }}
+          MAIL_DESTINATAIRE: ${{ secrets.MAIL_DESTINATAIRE }}

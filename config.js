@@ -8,10 +8,11 @@
    la sécurité vient des règles Firestore + de l'authentification.
    ===================================================================== */
 window.BR_CONFIG = {
-  version: '3.1.0 – Graphiques',
+  version: '3.2.0 – Radar international',
   mode: 'cloud',            // connexion obligatoire + données privées dans Firestore
   timezone: 'Africa/Dakar',
   schedule: [               // Affichage ; les vrais horaires sont dans .github/workflows
+    { day: 1, label: 'Lundi – Radar international', hour: 8, minute: 0 },
     { day: 2, label: 'Mardi',    hour: 8, minute: 0 },
     { day: 5, label: 'Vendredi', hour: 8, minute: 0 }
   ],

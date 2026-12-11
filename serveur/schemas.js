@@ -20,6 +20,15 @@ export const schemaListe = (domaines, zones, pays) => obj({
   }))
 });
 
+/* Radar international : même liste, chaque opportunité indique l'innovation étrangère qui l'inspire */
+export const schemaListeInternational = (domaines, zones, pays) => {
+  const s = schemaListe(domaines, zones, pays);
+  const item = s.properties.opportunites.items;
+  item.properties.inspiration = obj({ nom: T, entreprise: T, pays: T, description: T, source: T });
+  item.required = Object.keys(item.properties);
+  return s;
+};
+
 /* Étape 3 : la fiche complète des 3 meilleures */
 export const schemaFiches = obj({
   fiches: liste(obj({
