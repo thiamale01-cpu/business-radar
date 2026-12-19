@@ -7,6 +7,7 @@ import { initializeApp, cert } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 import { generer } from './rapport.js';
 import { genererDeals } from './deals.js';
+import { signalerIncident } from './incident.js';
 
 function stop(m) { console.error('ERREUR : ' + m); process.exit(1); }
 const { FIREBASE_SERVICE_ACCOUNT, ANTHROPIC_API_KEY, FORCE, TYPE, ANNONCE } = process.env;
@@ -38,6 +39,8 @@ try {
     paysAO: [...(ctx.window.BR_DATA.paysAO || [])], force: FORCE === 'oui', type
   });
 } catch (e) {
+  /* Crédit épuisé, clé refusée… : l'application l'affiche (un seul incident par type et par jour suffit) */
+  try { await signalerIncident(getFirestore(), { source: type, erreur: e }); } catch { /* rien */ }
   stop(e.status === 401 ? 'clé API Claude refusée : vérifiez ANTHROPIC_API_KEY.' : e.message);
 }
 process.exit(0);

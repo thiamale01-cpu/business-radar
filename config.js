@@ -32,5 +32,6 @@ window.BR_CONFIG = {
   quotaHorsSenegal: 4,      // minimum d'opportunités dans d'autres pays d'Afrique de l'Ouest               // minimum d'opportunités IA (IA au cœur de l'offre) sur 10 par rapport
   siteUrl: 'https://thiamale01-cpu.github.io/business-radar/',
   generateUrl: 'https://github.com/thiamale01-cpu/business-radar/actions/workflows/rapport.yml',
+  billingUrl: 'https://platform.claude.com/settings/billing',
   dealsUrl: 'https://github.com/thiamale01-cpu/business-radar/actions/workflows/deals.yml'
 };

@@ -227,11 +227,11 @@
     const projets = Store.projets();
     const last = Store.lastExport();
     const needBackup = projets.length && (!last || Date.now() - new Date(last) > 14 * 864e5);
-    return `${demoBanner()}
+    return `${demoBanner()}${window.Lancer.bandeaux()}
       <div class="card dark"><div class="muted">Prochain rapport</div>
         <div style="font-size:18px;font-weight:800;margin:2px 0 4px">${next ? esc(fmtDate(next.toISOString(), true)) : '—'}</div>
         <div class="muted small">Heure de Dakar · génération automatique</div>
-        <button class="btn green" style="margin-top:12px" id="btnGen">Générer un rapport maintenant</button></div>
+        <button class="btn green" style="margin-top:12px" data-lancer="local">Lancer un rapport maintenant</button></div>
       <div class="kpis">
         <div class="kpi"><div class="v">${opps.length}</div><div class="l">Opportunités analysées</div></div>
         <div class="kpi"><div class="v">${nouvelles}</div><div class="l">Nouvelles cette fois</div></div>
@@ -421,6 +421,7 @@
       ['finance', '💰', 'Analyse financière', 'Investissement, scénarios'],
       ['risques', '⚠️', 'Matrice des risques', '5 familles de risques'],
       ['plan', '🗺️', 'Plan de lancement', 'Étapes, test, CDI'],
+      ['credit', '💳', 'Crédit API', 'Consommation et recharge'],
       ['parametres', '⚙️', 'Paramètres', 'Profil, sauvegarde, journal']
     ];
     return `<div class="menu-grid">${items.map(([r, i, t, s]) => `<a class="menu-item" href="#/${r}"><div class="mi">${ICONES[r] ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONES[r]}</svg>` : i}</div><b>${t}</b><span>${s}</span></a>`).join('')}</div>`;
@@ -508,7 +509,7 @@
     const st = Store.settings(); const logs = Store.logs(); const pg = Store.persistGranted(); const last = Store.lastExport();
     const C = window.Cloud; const u = C && C.user && C.user();
     const syncTag = { 'synchronisé': ['Synchronisé', 'g'], 'en attente': ['En attente d’envoi', 'o'], 'hors ligne': ['Hors ligne (cache)', 'o'] }[C && C.syncState ? C.syncState() : ''] || ['—', ''];
-    return `${u ? `<div class="card"><h3>Mon compte</h3>
+    return `${window.Lancer.bandeaux()}${u ? `<div class="card"><h3>Mon compte</h3>
         <div class="switch"><span>Connecté</span><span class="small">${esc(u.email)}</span></div>
         <div class="switch"><span>Synchronisation cloud</span>${tag(syncTag[0], syncTag[1])}</div>
         <button class="btn sec" id="btnLogout" style="margin-top:10px">Se déconnecter</button>
@@ -523,7 +524,8 @@
       <div class="card"><h3>Planification des rapports</h3>
         ${CFG.schedule.map((s) => `<div class="switch"><span>${s.label} à ${String(s.hour).padStart(2, '0')}h${String(s.minute).padStart(2, '0')}</span>${tag('Automatique', 'g')}</div>`).join('')}
         <p class="hint">Fuseau horaire : ${esc(CFG.timezone)}</p>
-        <button class="btn green" style="margin-top:10px" id="btnGen">Générer un rapport maintenant</button></div>
+        <div class="btns" style="margin-top:10px"><button class="btn green" data-lancer="local">Lancer un rapport Sénégal et Afrique</button><button class="btn sec" data-lancer="international">Lancer un Radar international</button><button class="btn sec" data-lancer="deals">Lancer une chasse Deal Hunter</button></div>
+        <p class="hint">Le lancement démarre au plus tard 15 minutes après, puis le rapport arrive ici avec une notification. 4 lancements manuels par jour au maximum.</p></div>
       <div class="card"><h3>Sauvegarde et stockage</h3>
         <div class="switch"><span>Stockage persistant</span>${pg === true ? tag('Accordé', 'g') : pg === false ? tag('Non garanti', 'o') : tag('Vérification…')}</div>
         <div class="switch"><span>Dernière sauvegarde</span><span class="small">${last ? esc(new Date(last).toLocaleDateString('fr-FR')) : 'Jamais'}</span></div>
@@ -541,8 +543,9 @@
   /* ----- Deal Hunter (deals-ui.js) ----- */
   screens.deals = (sub, id) => window.DealsUI.ecran(sub, id);
   screens.deal = (id) => window.DealsUI.fiche(id);
+  screens.credit = () => window.Lancer.ecranCredit();
 
-  const TITLES = { deals: 'Deal Hunter', deal: "Fiche de l'affaire", accueil: 'Accueil', opportunites: 'Opportunités', opportunite: "Fiche de l'opportunité", marche: 'Analyse du marché', finance: 'Analyse financière', simulateur: 'Simulateur · business plan', risques: 'Matrice des risques', plan: 'Plan de lancement', projets: 'Mes projets', favoris: 'Mes favoris', historique: 'Historique des rapports', parametres: 'Paramètres', plus: 'Plus', tendances: 'Tendances', sources: 'Sources', notifications: 'Notifications' };
+  const TITLES = { credit: 'Crédit API Claude', deals: 'Deal Hunter', deal: "Fiche de l'affaire", accueil: 'Accueil', opportunites: 'Opportunités', opportunite: "Fiche de l'opportunité", marche: 'Analyse du marché', finance: 'Analyse financière', simulateur: 'Simulateur · business plan', risques: 'Matrice des risques', plan: 'Plan de lancement', projets: 'Mes projets', favoris: 'Mes favoris', historique: 'Historique des rapports', parametres: 'Paramètres', plus: 'Plus', tendances: 'Tendances', sources: 'Sources', notifications: 'Notifications' };
   const TAB_OF = { opportunite: 'opportunites', deal: 'deals' };
 
   /* ---------- Routeur ---------- */
@@ -588,6 +591,7 @@
     const t = e.target.closest('button, [data-fav]'); if (!t || t.closest('.modal')) return;
     const ds = t.dataset;
     if (ds.deals) { await window.DealsUI.click(t); return; }
+    if (ds.lancer || ds.recharge) { await window.Lancer.click(t); return; }
     if (ds.fav) { e.preventDefault(); const on = Store.toggleFav(ds.fav); t.classList.toggle('on', on); toast(on ? 'Ajouté aux favoris' : 'Retiré des favoris'); return; }
     if (t.id === 'btnGen') return genererRapport();
     if (t.id === 'btnBack') { if (history.length > 1) history.back(); else location.hash = '#/accueil'; return; }
@@ -665,6 +669,7 @@
   });
 
   window.DealsUI.init({ toast, ask, copy, route });
+  window.Lancer.init({ toast, ask, route });
 
   window.addEventListener('error', (e) => Store.log('error', 'Erreur : ' + (e.message || 'inconnue')));
 

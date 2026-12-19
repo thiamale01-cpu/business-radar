@@ -61,10 +61,14 @@ window.DealsUI = (function () {
   function radar(rid) {
     const liste = rapports();
     const r = rid ? liste.find((x) => x.id === rid) : liste.find((x) => !x.annonce) || liste[0];
-    const actions = `<div class="btns"><button class="btn green" data-deals="lancer">Lancer une chasse maintenant</button><button class="btn sec" data-deals="annonce">Faire analyser une annonce</button></div>`;
-    if (!r) return `${onglets('radar')}${kpis()}<div class="card dark"><h3>Deal Hunter</h3><p class="small">Le premier rapport arrivera lundi, mardi ou vendredi matin. Chaque affaire est notée sur 100 ; la marge, le prix d’achat maximum et le respect du capital sont calculés par le code, jamais par l’IA.</p></div>${actions}`;
+    const actions = `<div class="btns"><button class="btn green" data-lancer="deals">Lancer une chasse maintenant</button></div>
+      <div class="card"><h3>Faire analyser une annonce</h3><p class="hint" style="margin:0 0 6px">Copiez le lien d’une annonce (Expat-Dakar, CoinAfrique…) et collez-le ici.</p>
+        <input id="annonceUrl" type="url" inputmode="url" placeholder="https://www.expat-dakar.com/annonce/…" autocomplete="off">
+        <button class="btn sec" style="margin-top:10px" data-lancer="annonce">Analyser cette annonce</button></div>`;
+    const bandeaux = window.Lancer.bandeaux('deals');
+    if (!r) return `${onglets('radar')}${bandeaux}${kpis()}<div class="card dark"><h3>Deal Hunter</h3><p class="small">Le premier rapport arrivera lundi, mardi ou vendredi matin. Chaque affaire est notée sur 100 ; la marge, le prix d’achat maximum et le respect du capital sont calculés par le code, jamais par l’IA.</p></div>${actions}`;
     const c = capital();
-    return `${onglets('radar')}${kpis()}
+    return `${onglets('radar')}${bandeaux}${kpis()}
       <div class="card"><div class="row between"><b>${esc(r.titre)}</b>${r.annonce ? tag('Annonce transmise', 'b') : ''}</div>
         <div class="muted small">${esc(new Date(r.date).toLocaleString('fr-FR', { timeZone: CFG.timezone, weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }))} · ${r.analysees || 0} annonce(s) analysée(s)${r.coutUSD != null ? ' · coût ' + r.coutUSD + ' $' : ''}</div>
         ${r.synthese ? `<p class="small" style="margin:8px 0 0">${esc(r.synthese)}</p>` : ''}
@@ -213,16 +217,10 @@ window.DealsUI = (function () {
   }
 
   /* ---------- Actions ---------- */
-  async function ouvrirGitHub(message) {
-    if (!await ctx.ask(message, 'Ouvrir GitHub')) return;
-    if (!window.open(CFG.dealsUrl, '_blank', 'noopener')) Store.log('info', 'Page Deal Hunter : ' + CFG.dealsUrl);
-  }
   async function click(t) {
     const a = t.dataset.deals; if (!a) return false;
     const id = t.dataset.id;
-    if (a === 'lancer') await ouvrirGitHub('Chaque passage est payant (API Claude, environ 0,5 à 1 $). GitHub va s’ouvrir : touchez « Run workflow » en laissant le champ vide. Le rapport arrive ici quelques minutes après.');
-    else if (a === 'annonce') await ouvrirGitHub('GitHub va s’ouvrir : touchez « Run workflow », collez l’adresse complète de l’annonce (Expat-Dakar, CoinAfrique…) puis lancez. Les annonces Facebook ne peuvent pas être lues automatiquement.');
-    else if (a === 'copiermsg') { const x = getDeal(id); if (x) ctx.copy(x.d.messageVendeur, 'Message copié'); }
+    if (a === 'copiermsg') { const x = getDeal(id); if (x) ctx.copy(x.d.messageVendeur, 'Message copié'); }
     else if (a === 'acheter') {
       const x = getDeal(id); if (!x) return true;
       if (!await ctx.ask('Confirmez-vous avoir inspecté et acheté ce bien ? Saisissez ensuite le prix réellement payé.', 'Oui, saisir l’achat')) return true;

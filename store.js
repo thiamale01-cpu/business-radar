@@ -18,6 +18,7 @@ window.Store = (function () {
       notif: { rapports: true, exceptionnelles: true, tendances: true },
       domainesMasques: []
     },
+    demandes: [],                         // « Lancer maintenant » : lues par le serveur toutes les 15 minutes
     deals: { params: {}, stock: [] }      // Deal Hunter : paramètres financiers et stock (calculs dans dealcalc.js)
   };
   const STATUTS = ['Nouvelle idée', 'À analyser', 'Étude en cours', 'Validé', 'En préparation', 'Lancé', 'Abandonné'];
@@ -88,6 +89,13 @@ window.Store = (function () {
     const stock = (Array.isArray(d.stock) ? d.stock : []).slice(0, 300).map((b) => { try { return validateBien(b); } catch (e) { return null; } }).filter(Boolean);
     return { params: window.DealCalc ? window.DealCalc.nettoyerParams(d.params) : (d.params || {}), stock };
   }
+  const TYPES_DEMANDE = ['deals', 'local', 'international'];
+  function cleanDemandes(l) {
+    return (Array.isArray(l) ? l : []).slice(0, 20).map((d) => ({
+      id: cleanText(d && d.id, 40).replace(/[^A-Za-z0-9_-]/g, ''), type: TYPES_DEMANDE.includes(d && d.type) ? d.type : '',
+      date: cleanText(d && d.date, 40), annonce: /^https?:\/\//.test(String(d && d.annonce || '')) ? cleanText(d.annonce, 500) : null
+    })).filter((d) => d.id && d.type && !isNaN(new Date(d.date)));
+  }
   /* Données du profil envoyées dans le cloud (pas le journal) */
   function profileOf(s) {
     return {
@@ -95,7 +103,8 @@ window.Store = (function () {
       settings: cleanSettings(s.settings),
       selection: s.selection ? cleanText(s.selection, 60) : null,
       lastExport: s.lastExport || null,
-      deals: cleanDeals(s.deals)
+      deals: cleanDeals(s.deals),
+      demandes: cleanDemandes(s.demandes)
     };
   }
 
@@ -106,6 +115,7 @@ window.Store = (function () {
       state = Object.assign(clone(DEFAULTS), saved);
       state.settings = cleanSettings(saved.settings);
       state.deals = cleanDeals(saved.deals);
+      state.demandes = cleanDemandes(saved.demandes);
       state.projets = (state.projets || []).map((p) => { try { return validateProjet(Object.assign({}, p, { maj: p.maj })); } catch (e) { return null; } }).filter(Boolean);
     } catch (e) {
       persistent = false;
@@ -185,6 +195,14 @@ window.Store = (function () {
       if (i >= 0) state.deals.stock[i] = v; else state.deals.stock.unshift(v);
       save(); return v;
     },
+    demandes: () => state.demandes,
+    /* Enregistre une demande de lancement ; le serveur la traite au plus tard 15 minutes après */
+    demander(type, annonce) {
+      if (!cloud) throw new Error('Connectez-vous pour lancer un rapport.');
+      const d = { id: 'q' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), type, date: new Date().toISOString(), annonce: annonce || null };
+      state.demandes = cleanDemandes([d].concat(state.demandes));
+      save(); return d;
+    },
     deleteBien(id) { state.deals.stock = state.deals.stock.filter((x) => x.id !== id); save(); },
 
     setSelection(id) { if (state.selection !== id) { state.selection = id; save(); } },
@@ -204,6 +222,7 @@ window.Store = (function () {
       state.selection = p.selection || null;
       state.lastExport = p.lastExport || null;
       if (p.deals) state.deals = cleanDeals(p.deals);
+      state.demandes = cleanDemandes(p.demandes);
       saveLocal();
     },
     applyRemoteProjets(list) {

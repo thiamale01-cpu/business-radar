@@ -1,0 +1,46 @@
+name: Lancements depuis l'app
+# Toutes les 15 minutes : regarde si « Lancer maintenant » a été touché dans l'application.
+# Sans demande, s'arrête en quelques secondes et ne consomme aucun crédit API.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '*/15 * * * *'
+permissions:
+  contents: read
+concurrency:
+  group: demandes
+jobs:
+  traiter:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: serveur
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+      - name: Traiter la demande
+        id: demande
+        run: node demandes.js
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      - name: Prévenir sur l'iPhone
+        if: always() && steps.demande.outputs.lance == 'oui'
+        run: node envoyer.js
+        env:
+          MODE: rapport
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+      - name: Envoyer par e-mail
+        if: always() && steps.demande.outputs.lance == 'oui'
+        run: node courriel.js
+        env:
+          MODE: rapport
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          GMAIL_ADRESSE: ${{ secrets.GMAIL_ADRESSE }}
+          GMAIL_MOT_DE_PASSE_APPLI: ${{ secrets.GMAIL_MOT_DE_PASSE_APPLI }}
+          MAIL_DESTINATAIRE: ${{ secrets.MAIL_DESTINATAIRE }}

@@ -80,6 +80,12 @@ Onglet **Deals**. Chaque lundi, mardi et vendredi vers 06h43 (Dakar), Deal Hunte
 - **Lancement manuel** : Actions › **Deal Hunter** › Run workflow ; champ « annonce » vide = chasse complète, ou adresse d'une annonce à analyser. Pas de Facebook (lecture automatique non autorisée).
 - Stock et paramètres sont dans le profil Firestore (`users/{uid}`, champ `deals`) ; rapports dans `reports` avec `type: "deals"`. Aucune règle Firestore à ajouter.
 
+## Lancer depuis l'application (depuis le 19/12/2026)
+
+Plus besoin d'ouvrir GitHub : boutons « Lancer… » dans Accueil, Deals (chasse complète ou lien d'une annonce) et Paramètres. La demande est enregistrée dans le profil (`demandes`) ; le workflow **Lancements depuis l'app** regarde toutes les 15 minutes s'il y en a une (sans demande, il s'arrête aussitôt et ne consomme aucun crédit). 4 lancements manuels par jour au maximum.
+
+Si un rapport échoue (crédit API épuisé, clé refusée), un incident est enregistré (`reports`, type `incident`) : l'app affiche « Crédit API épuisé » avec un bouton de recharge et une notification part. Écran **Plus › Crédit API** : consommation des 30 derniers jours et recharge en 3 étapes.
+
 ## Importer une édition rédigée à la main
 
 Le dossier `serveur/editions/` contient des rapports rédigés hors du générateur, par exemple `radar-international-2026-12-11.json` (édition n°1 : Kayit, Wooté, Pointal). Pour l'ajouter dans l'app : Actions › **Importer une édition** › Run workflow (le nom du fichier est prérempli). Le code vérifie les sources, les notes et l'absence de « vérifiée » avant d'écrire ; l'édition est ensuite annoncée sur l'iPhone et envoyée par e-mail.

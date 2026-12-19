@@ -7,7 +7,7 @@ import vm from 'node:vm';
 import { initializeApp, cert } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 import nodemailer from 'nodemailer';
-import { estAnnoncable, estDeals } from './messages.js';
+import { estAnnoncable, estDeals, estIncident } from './messages.js';
 import { courrielPour, courrielDeals } from './courriel-contenu.js';
 
 function stop(m) { console.error('ERREUR : ' + m); process.exit(1); }
@@ -28,7 +28,7 @@ const users = (await db.collection('users').get()).docs;
 if (users.length !== 1) stop(`${users.length} compte(s) trouvé(s) dans Firestore, un seul attendu.`);
 const u = users[0];
 /* GENRE=deals : seulement Deal Hunter ; GENRE=rapports : tout sauf Deal Hunter ; absent : tous */
-const garder = (r) => GENRE === 'deals' ? estDeals(r) : GENRE === 'rapports' ? !estDeals(r) : true;
+const garder = (r) => !estIncident(r) && (GENRE === 'deals' ? estDeals(r) : GENRE === 'rapports' ? !estDeals(r) : true);
 const docs = (await u.ref.collection('reports').orderBy('date', 'desc').limit(6).get()).docs.filter((d) => garder(d.data()));
 if (!docs.length) { console.log('Aucun rapport.'); process.exit(0); }
 

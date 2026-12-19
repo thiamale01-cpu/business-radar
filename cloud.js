@@ -100,8 +100,10 @@ window.Cloud = (function () {
   function applyReports(list) {
     const D = window.BR_DATA;
     /* Deal Hunter : rapports à part, jamais mêlés aux opportunités d'activité */
+    D.incidents = list.filter((r) => r && r.id && r.type === 'incident');
     D.dealReports = list.filter((r) => r && r.id && r.date && r.type === 'deals' && Array.isArray(r.deals));
-    const valid = list.filter((r) => r && r.id && r.date && r.type !== 'deals' && Array.isArray(r.opportunites) && r.opportunites.length);
+    const valid = list.filter((r) => r && r.id && r.date && r.type !== 'deals' && r.type !== 'incident' && Array.isArray(r.opportunites) && r.opportunites.length);
+    D.lancements = list.map((r) => ({ demandeId: r && r.demandeId, date: r && r.date, type: r && r.type, coutUSD: r && r.coutUSD })).filter((x) => x.date);
     if (!valid.length) return;
     D.reports = valid.map((r) => Object.assign({ top3: [], tendances: [], demo: false }, r));
     const seen = new Set();

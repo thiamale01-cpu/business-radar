@@ -182,7 +182,7 @@ export async function produireDeals({ client, params, stock = [], dejaVues = [],
 }
 
 /* Lit les réglages et le stock dans Firestore, évite les doublons du jour, produit puis enregistre. */
-export async function genererDeals({ db, client, force, annonce = null, now = new Date(), log = console.log }) {
+export async function genererDeals({ db, client, force, annonce = null, demandeId = null, now = new Date(), log = console.log }) {
   const users = (await db.collection('users').get()).docs;
   if (users.length !== 1) throw new Error(`${users.length} compte(s) trouvé(s) dans Firestore, un seul attendu.`);
   const u = users[0], col = u.ref.collection('reports');
@@ -191,6 +191,7 @@ export async function genererDeals({ db, client, force, annonce = null, now = ne
   const dh = u.data().deals || {};
   const dejaVues = anciens.flatMap((r) => (r.deals || []).concat(r.rejets || []).filter((d) => d.url && d.prixDemande).map((d) => ({ url: d.url, prix: d.prixDemande, date: String(r.date).slice(0, 10) })));
   const r = await produireDeals({ client, params: dh.params, stock: Array.isArray(dh.stock) ? dh.stock : [], dejaVues, annonce, now, log });
+  if (demandeId) r.demandeId = demandeId;
   await col.doc(r.id).set(r);
   log(`Publié : ${r.titre}, ${r.deals.length} affaire(s) retenue(s).`);
   return r;

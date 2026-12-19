@@ -9,8 +9,10 @@ const STATUT = { verifiee: 'vérifiée sur le terrain', partielle: 'partiellemen
 const statut = (o) => STATUT[o.verification] || 'idée IA non vérifiée';
 
 export const estDeals = (r) => !!r && r.type === 'deals';
+export const estIncident = (r) => !!r && r.type === 'incident';
 export function estAnnoncable(r, now = new Date()) {
   if (!r || !r.id || r.demo) return false;
+  if (estIncident(r)) { const age = (now - new Date(r.date)) / 3600e3; return !!r.message && age >= 0 && age <= 24; }
   if (estDeals(r) ? !Array.isArray(r.deals) : !Array.isArray(r.opportunites) || !r.opportunites.length) return false;
   const age = (now - new Date(r.date)) / 3600e3;
   return age >= 0 && age <= MAX_AGE_H;
@@ -36,6 +38,7 @@ function messagesDeals(r, notif) {
 }
 
 export function messagesPour(r, settings = {}) {
+  if (estIncident(r)) return [{ cle: 'incident', title: r.code === 'credit' ? 'Crédit API épuisé' : 'Rapport non produit', body: couper(r.message, 170), url: '#/credit', tag: r.id + '-incident' }];
   if (estDeals(r)) return messagesDeals(r, Object.assign({ rapports: true, exceptionnelles: true }, settings.notif));
   const notif = Object.assign({ rapports: true, exceptionnelles: true, tendances: true }, settings.notif);
   const masques = settings.domainesMasques || [];
