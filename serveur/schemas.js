@@ -41,3 +41,25 @@ export const schemaFiches = obj({
     plan: liste(obj({ quand: T, action: T })), test: T, competences: liste(T), cdi: T
   }))
 });
+
+/* Deal Hunter : annonces analysées. Les montants sont en FCFA ; le code refait tous les calculs financiers. */
+export const schemaDeals = (categories, classesLiquidite, niveauxFraude) => obj({
+  synthese: T, nonTrouve: T,
+  annonces: liste(obj({
+    titre: T, categorie: choix(categories), marque: T, modele: T, annee: T, etat: T,
+    ville: T, quartier: T, url: T, source: T, datePublication: T, prixDemande: I,
+    vendeur: obj({ nom: T, type: choix(['professionnel', 'particulier', 'inconnu']), remarques: T }),
+    comparables: liste(obj({ titre: T, url: T, prix: I, etat: T, comparabilite: N, source: T })),
+    prixNeuf: obj({ prix: I, source: T }),
+    scenarios: obj({ prudent: I, central: I, optimiste: I }),
+    cibleProposee: I,
+    couts: obj({ transport: I, inspection: I, reparation: I, nettoyage: I, administratif: I, stockage: I, autres: I }),
+    hypothesesCouts: T,
+    liquidite: obj({ classe: choix(classesLiquidite), raisons: T }),
+    fraude: obj({ niveau: choix(niveauxFraude), signaux: liste(T) }),
+    inspectionPossible: B,
+    notes: obj({ etat: I, vendeur: I, demande: I, logistique: I }),
+    justifications: obj({ etat: T, vendeur: T, demande: T, logistique: T }),
+    aVerifier: liste(T), messageVendeur: T
+  }))
+});

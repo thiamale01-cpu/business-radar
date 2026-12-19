@@ -17,7 +17,8 @@ window.Store = (function () {
       seuilExceptionnel: 85,
       notif: { rapports: true, exceptionnelles: true, tendances: true },
       domainesMasques: []
-    }
+    },
+    deals: { params: {}, stock: [] }      // Deal Hunter : paramètres financiers et stock (calculs dans dealcalc.js)
   };
   const STATUTS = ['Nouvelle idée', 'À analyser', 'Étude en cours', 'Validé', 'En préparation', 'Lancé', 'Abandonné'];
   const MAP_V1 = { 'Idée': 'Nouvelle idée', 'Test de marché': 'Étude en cours', 'En pause': 'En préparation' };
@@ -60,13 +61,41 @@ window.Store = (function () {
       domainesMasques: Array.isArray(ds.domainesMasques) ? ds.domainesMasques.map((x) => cleanText(x, 80)).slice(0, 20) : []
     };
   }
+  /* ----- Deal Hunter : biens achetés, dépenses, reventes ----- */
+  const STATUTS_STOCK = ['en-stock', 'en-vente', 'vendu', 'abandonne'];
+  const cleanDate = (v) => /^\d{4}-\d{2}-\d{2}$/.test(String(v || '')) ? String(v) : '';
+  function validateBien(b) {
+    b = b || {};
+    const out = {
+      id: cleanText(b.id, 40).replace(/[^A-Za-z0-9_-]/g, '') || ('b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)),
+      titre: cleanText(b.titre, 140), categorie: cleanText(b.categorie, 40), dealId: cleanText(b.dealId, 60),
+      lien: /^https?:\/\//.test(String(b.lien || '')) ? cleanText(b.lien, 500) : '',
+      prixAchat: cleanNum(b.prixAchat, 1e10), dateAchat: cleanDate(b.dateAchat) || new Date().toISOString().slice(0, 10),
+      estimation: { prudent: cleanNum(b.estimation && b.estimation.prudent, 1e10), marge: Math.round(Number(b.estimation && b.estimation.marge) || 0) },
+      inspection: cleanText(b.inspection, 1000),
+      frais: (Array.isArray(b.frais) ? b.frais : []).slice(0, 50).map((f) => ({ type: cleanText(f.type, 40) || 'autres', montant: cleanNum(f.montant, 1e9), date: cleanDate(f.date), note: cleanText(f.note, 200) })).filter((f) => f.montant > 0),
+      statut: STATUTS_STOCK.includes(b.statut) ? b.statut : 'en-stock',
+      prixMiseEnVente: cleanNum(b.prixMiseEnVente, 1e10), lienRevente: /^https?:\/\//.test(String(b.lienRevente || '')) ? cleanText(b.lienRevente, 500) : '',
+      prixVente: cleanNum(b.prixVente, 1e10), dateVente: cleanDate(b.dateVente), notes: cleanText(b.notes, 2000)
+    };
+    if (!out.titre) throw new Error('Le nom du bien est obligatoire.');
+    if (!out.prixAchat) throw new Error('Le prix d’achat réellement payé est obligatoire.');
+    if (out.statut === 'vendu' && (!out.prixVente || !out.dateVente)) throw new Error('Indiquez le prix et la date de vente.');
+    return out;
+  }
+  function cleanDeals(d) {
+    d = d || {};
+    const stock = (Array.isArray(d.stock) ? d.stock : []).slice(0, 300).map((b) => { try { return validateBien(b); } catch (e) { return null; } }).filter(Boolean);
+    return { params: window.DealCalc ? window.DealCalc.nettoyerParams(d.params) : (d.params || {}), stock };
+  }
   /* Données du profil envoyées dans le cloud (pas le journal) */
   function profileOf(s) {
     return {
       favoris: s.favoris.map((x) => cleanText(x, 60)).slice(0, 500),
       settings: cleanSettings(s.settings),
       selection: s.selection ? cleanText(s.selection, 60) : null,
-      lastExport: s.lastExport || null
+      lastExport: s.lastExport || null,
+      deals: cleanDeals(s.deals)
     };
   }
 
@@ -76,6 +105,7 @@ window.Store = (function () {
       const saved = raw ? JSON.parse(raw) : {};
       state = Object.assign(clone(DEFAULTS), saved);
       state.settings = cleanSettings(saved.settings);
+      state.deals = cleanDeals(saved.deals);
       state.projets = (state.projets || []).map((p) => { try { return validateProjet(Object.assign({}, p, { maj: p.maj })); } catch (e) { return null; } }).filter(Boolean);
     } catch (e) {
       persistent = false;
@@ -146,6 +176,17 @@ window.Store = (function () {
       if (cloud) cloud.deleteProjet(id).catch((e) => logLocal('error', 'Suppression dans le cloud : ' + e.message));
     },
 
+    /* ----- Deal Hunter ----- */
+    deals: () => state.deals,
+    setDealsParams(p) { state.deals.params = window.DealCalc.nettoyerParams(Object.assign({}, state.deals.params, p)); save(); return state.deals.params; },
+    saveBien(b) {
+      const v = validateBien(b);
+      const i = state.deals.stock.findIndex((x) => x.id === v.id);
+      if (i >= 0) state.deals.stock[i] = v; else state.deals.stock.unshift(v);
+      save(); return v;
+    },
+    deleteBien(id) { state.deals.stock = state.deals.stock.filter((x) => x.id !== id); save(); },
+
     setSelection(id) { if (state.selection !== id) { state.selection = id; save(); } },
 
     logs: () => state.logs,
@@ -162,6 +203,7 @@ window.Store = (function () {
       state.settings = cleanSettings(p.settings);
       state.selection = p.selection || null;
       state.lastExport = p.lastExport || null;
+      if (p.deals) state.deals = cleanDeals(p.deals);
       saveLocal();
     },
     applyRemoteProjets(list) {
@@ -182,6 +224,7 @@ window.Store = (function () {
       next.logs = Array.isArray(d.logs) ? d.logs.slice(0, 100) : [];
       next.settings = cleanSettings(d.settings);
       next.lastExport = d.lastExport || null;
+      next.deals = cleanDeals(d.deals);
       state = next; saveLocal();
       if (cloud) await cloud.replaceAll(profileOf(state), state.projets);
     },

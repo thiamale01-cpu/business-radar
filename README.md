@@ -1,4 +1,4 @@
-# BUSINESS RADAR – Version 3.2 (Radar international)
+# BUSINESS RADAR – Version 3.3 (Deal Hunter)
 
 Application web mobile (PWA) de veille d'opportunités business, Sénégal et Afrique.
 
@@ -13,6 +13,8 @@ Application web mobile (PWA) de veille d'opportunités business, Sénégal et Af
 | store.js | Stockage des favoris, projets, journal |
 | finance.js | Calculs financiers |
 | app.js | Écrans et navigation |
+| dealcalc.js | Deal Hunter : calculs financiers, note sur 100, capital et stock (partagé avec le serveur) |
+| deals-ui.js | Onglet Deals : radar, fiche d'annonce, stock et capital, historique, paramètres |
 | charts.js | Graphiques de l'application (SVG, sans bibliothèque) |
 | pdf.js | Export d'un rapport en PDF, créé sur l'appareil |
 | jspdf.min.js | Bibliothèque jsPDF 4.2.1 (licence MIT, voir jspdf-LICENSE.txt) |
@@ -65,6 +67,18 @@ Chaque lundi vers 06h13 (Dakar), un troisième rapport suit la méthode du « Gl
 - Tendances = radar des technologies à 12-36 mois. Les innovations déjà présentées ne sont pas reprises.
 - Mardi et vendredi : rapport Sénégal et Afrique, inchangé.
 - Lancement manuel : Actions › Rapport › Run workflow › type `international` (ou `auto` : international le lundi seulement).
+
+## Deal Hunter (achat-revente, depuis le 19/12/2026)
+
+Onglet **Deals**. Chaque lundi, mardi et vendredi vers 06h43 (Dakar), Deal Hunter cherche sur les sites d'annonces sénégalais (Expat-Dakar, CoinAfrique…) des biens sous-évalués revendables en moins de 30 jours, puis classe jusqu'à 10 affaires. Notification et e-mail avec les rapports du matin.
+
+- **Ce que fait l'IA** (recherche web + analyse) : repère les annonces et leurs comparables, estime l'état, la fiabilité du vendeur, la demande, la logistique, les frais, le délai de revente et le risque de fraude, et rédige un premier message au vendeur.
+- **Ce que fait le code** (`dealcalc.js`, `serveur/deals.js`) : une annonce ou un comparable dont l'adresse n'a pas été renvoyée par la recherche web est écarté ; revente prudente = médiane des comparables × 0,85 (un prix affiché n'est pas une vente), jamais plus que l'estimation prudente de l'IA ; prix d'achat maximum = marge nette ≥ 50 000 FCFA ET rendement ≥ seuil de la catégorie ; note sur 100 (marge 25 et liquidité 25 calculées ; état 15, vendeur 15, demande 10, logistique 10 estimés).
+- **Rejet automatique** : fraude critique, pas d'inspection possible, marge absorbée par les coûts, plus de 30 % de baisse à obtenir, capital insuffisant. **Au mieux « surveillance »** : risque élevé, moins de 2 comparables, revente au-delà de 30 jours, stock plein.
+- **Capital** (Paramètres de l'onglet) : 4 900 000 FCFA, achat maximum 4 000 000 par bien, réserve 400 000 et logiciels 200 000 jamais engagés, 3 biens en stock au maximum. Le stock, les dépenses et les ventes sont saisis dans l'app ; le capital disponible est recalculé à chaque passage. Alertes J+15, J+21, J+30.
+- **Jamais** : aucun contact vendeur, aucun achat, aucun paiement. Les messages sont à envoyer vous-même ; « J'ai acheté ce bien » ne sert qu'après inspection.
+- **Lancement manuel** : Actions › **Deal Hunter** › Run workflow ; champ « annonce » vide = chasse complète, ou adresse d'une annonce à analyser. Pas de Facebook (lecture automatique non autorisée).
+- Stock et paramètres sont dans le profil Firestore (`users/{uid}`, champ `deals`) ; rapports dans `reports` avec `type: "deals"`. Aucune règle Firestore à ajouter.
 
 ## Importer une édition rédigée à la main
 

@@ -41,3 +41,33 @@ ${tendances.length ? `<h2 style="font-size:17px">${r.type === 'international' ? 
     'Rapport complet : ' + lien('#/historique/' + encodeURIComponent(r.id))].join('\n');
   return { sujet, html, texte };
 }
+
+/* Deal Hunter : affaires retenues, écartées, rappel des règles de prudence */
+const fcfa = (n) => Math.round(Number(n) || 0).toLocaleString('fr-FR').replace(/\u202f|\u00a0/g, ' ') + ' FCFA';
+const RISQUE = { LOW: 'faible', MEDIUM: 'moyen', HIGH: 'élevé', CRITICAL: 'critique' };
+export function courrielDeals(r, siteUrl) {
+  const lien = (h) => siteUrl.replace(/\/?$/, '/') + h;
+  const d = r.deals || [], rej = r.rejets || [];
+  const sujet = d.length ? `Deal Hunter – ${r.titre} : ${d[0].titre} (${d[0].evaluation.score}/100)` : `Deal Hunter – ${r.titre} : aucune affaire sérieuse`;
+  const ligne = (x) => `${x.evaluation.niveauLabel} · ${x.ville || 'lieu non précisé'} · risque ${RISQUE[x.evaluation.fraude]}`;
+  const chiffres = (x) => `Demandé ${fcfa(x.prixDemande)} · cible ${fcfa(x.evaluation.cible)} · revente prudente ${fcfa(x.evaluation.prudent)} · frais ${fcfa(x.evaluation.frais)} · marge ${fcfa(x.evaluation.marge)} (${String(x.evaluation.rendement).replace('.', ',')} %)`;
+  const carte = (x, i) => `<div style="border:1px solid #e2d6c3;border-radius:10px;padding:14px;margin:0 0 12px">
+  <div style="font-size:12px;color:#8a5a2b;font-weight:bold">N° ${i + 1} · ${x.evaluation.score}/100</div>
+  <div style="font-size:16px;font-weight:bold;margin:4px 0"><a href="${esc(lien('#/deal/' + encodeURIComponent(x.id)))}" style="color:#1d1d1b">${esc(x.titre)}</a></div>
+  <div style="font-size:12px;color:#6b6b6b;margin-bottom:6px">${esc(ligne(x))}</div>
+  <div style="font-size:14px;line-height:1.5">${esc(chiffres(x))}</div>
+  <div style="font-size:12px;margin-top:6px"><a href="${esc(x.url)}" style="color:#8a5a2b">Annonce originale</a></div></div>`;
+  const html = `<div style="font-family:Arial,sans-serif;color:#1d1d1b;max-width:640px;margin:auto">
+<h1 style="font-size:20px;margin:0 0 4px">Deal Hunter</h1>
+<p style="margin:0 0 18px;color:#6b6b6b">${esc(r.titre)} · ${r.analysees || 0} annonce(s) analysée(s) · capital disponible ${esc(fcfa(r.capital?.disponible))}</p>
+${r.synthese ? `<p style="font-size:14px;line-height:1.5">${esc(r.synthese)}</p>` : ''}
+${d.length ? `<h2 style="font-size:17px">Affaires retenues</h2>${d.map(carte).join('')}` : '<p style="font-size:15px"><b>Aucune opportunité sérieuse trouvée.</b></p>'}
+${rej.length ? `<h2 style="font-size:17px">Écartées</h2><ul style="padding-left:18px;font-size:13px;line-height:1.5">${rej.slice(0, 8).map((x) => `<li>${esc(x.titre)} : ${esc(x.raison)}</li>`).join('')}</ul>` : ''}
+<p style="margin:22px 0"><a href="${esc(lien('#/deals/radar/' + encodeURIComponent(r.id)))}" style="background:#8a5a2b;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none">Ouvrir dans l'application</a></p>
+<p style="font-size:12px;color:#6b6b6b">Les prix de revente sont estimés à partir de prix affichés, pas de ventes réalisées. Aucun achat sans inspection ni sans votre validation ; aucun acompte avant vérification.</p></div>`;
+  const texte = [`Deal Hunter – ${r.titre}`, r.synthese || '', '', d.length ? 'AFFAIRES RETENUES' : 'AUCUNE OPPORTUNITÉ SÉRIEUSE TROUVÉE',
+    ...d.map((x, i) => `${i + 1}. ${x.titre} (${x.evaluation.score}/100) – ${ligne(x)}\n   ${chiffres(x)}\n   ${x.url}`), '',
+    rej.length ? 'ÉCARTÉES' : '', ...rej.slice(0, 8).map((x) => `- ${x.titre} : ${x.raison}`), '',
+    'Application : ' + lien('#/deals/radar/' + encodeURIComponent(r.id))].join('\n');
+  return { sujet, html, texte };
+}

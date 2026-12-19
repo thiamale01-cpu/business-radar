@@ -1,0 +1,55 @@
+name: Deal Hunter
+on:
+  workflow_dispatch:
+    inputs:
+      annonce:
+        description: "Facultatif : adresse complète d'une annonce à analyser (https://…). Vide = chasse complète."
+        type: string
+        required: false
+        default: ''
+  schedule:
+    # Mêmes jours que les rapports (lundi, mardi, vendredi), après le rapport du matin et
+    # avant les notifications de 08h. Le second passage ne sert que de secours.
+    - cron: '43 6 * * 1,2,5'
+    - cron: '41 7 * * 1,2,5'
+permissions:
+  contents: read
+concurrency:
+  group: deals
+jobs:
+  chasser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: serveur
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+      - name: Chercher et analyser les annonces
+        run: node generer.js
+        env:
+          TYPE: deals
+          FORCE: ${{ github.event_name == 'workflow_dispatch' && 'oui' || 'non' }}
+          ANNONCE: ${{ inputs.annonce }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      - name: Prévenir tout de suite (lancement manuel)
+        if: github.event_name == 'workflow_dispatch'
+        run: node envoyer.js
+        env:
+          MODE: rapport
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+      - name: Envoyer le rapport par e-mail
+        run: node courriel.js
+        env:
+          MODE: rapport
+          GENRE: deals
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          GMAIL_ADRESSE: ${{ secrets.GMAIL_ADRESSE }}
+          GMAIL_MOT_DE_PASSE_APPLI: ${{ secrets.GMAIL_MOT_DE_PASSE_APPLI }}
+          MAIL_DESTINATAIRE: ${{ secrets.MAIL_DESTINATAIRE }}

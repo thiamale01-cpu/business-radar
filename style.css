@@ -367,3 +367,9 @@ body.auth .tabbar{display:none}
 .nav-pied{display:none}
 @media (min-width:1024px){.tabbar .nav-pied{display:block}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* Deal Hunter : liste des annonces écartées (repliable) */
+details.card summary{cursor:pointer;list-style:none;min-height:24px}
+details.card summary::-webkit-details-marker{display:none}
+details.card summary:after{content:" ▾";color:var(--muted)}
+details.card[open] summary:after{content:" ▴"}

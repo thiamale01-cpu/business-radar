@@ -3,7 +3,7 @@
    Structure des données (toutes privées, protégées par firestore.rules) :
      users/{uid}                   → profil : favoris, réglages
      users/{uid}/projets/{id}      → projets
-     users/{uid}/reports/{id}      → rapports (écrits par le serveur en phase 5)
+     users/{uid}/reports/{id}      → rapports (écrits par le serveur en phase 5), dont Deal Hunter (type « deals »)
      users/{uid}/appareils/{id}    → appareils abonnés aux notifications
      users/{uid}/envois/{id}       → notifications déjà parties (serveur uniquement)
    ===================================================================== */
@@ -91,16 +91,18 @@ window.Cloud = (function () {
     unsubs.push(F.onSnapshot(projetsCol(), (s) => {
       if (!s.metadata.hasPendingWrites) { Store.applyRemoteProjets(s.docs.map((d) => d.data())); onRemote('projets'); }
     }, (e) => Store.log('error', 'Écoute des projets : ' + msg(e))));
-    unsubs.push(F.onSnapshot(F.query(reportsCol(), F.orderBy('date', 'desc'), F.limit(20)), (s) => {
+    unsubs.push(F.onSnapshot(F.query(reportsCol(), F.orderBy('date', 'desc'), F.limit(40)), (s) => {
       if (!s.empty) { applyReports(s.docs.map((d) => d.data())); onRemote('rapports'); }
     }, (e) => Store.log('error', 'Lecture des rapports : ' + msg(e))));
   }
 
   /* Rapports réels (phase 5) : remplacent les rapports de démonstration */
   function applyReports(list) {
-    const valid = list.filter((r) => r && r.id && r.date && Array.isArray(r.opportunites) && r.opportunites.length);
-    if (!valid.length) return;
     const D = window.BR_DATA;
+    /* Deal Hunter : rapports à part, jamais mêlés aux opportunités d'activité */
+    D.dealReports = list.filter((r) => r && r.id && r.date && r.type === 'deals' && Array.isArray(r.deals));
+    const valid = list.filter((r) => r && r.id && r.date && r.type !== 'deals' && Array.isArray(r.opportunites) && r.opportunites.length);
+    if (!valid.length) return;
     D.reports = valid.map((r) => Object.assign({ top3: [], tendances: [], demo: false }, r));
     const seen = new Set();
     D.sources = [].concat(...valid.map((r) => r.sources || [])).filter((s) => s && s.id && !seen.has(s.id) && seen.add(s.id));

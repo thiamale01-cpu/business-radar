@@ -254,6 +254,11 @@
       <div class="section-title">Top 3 – ${esc(r.titre)}</div>${estInter(r) ? `<p class="small muted" style="margin:-4px 0 8px">${tagInter(r)} Innovations étrangères reproductibles au Sénégal. Scores selon la grille du radar (potentiel, reproduction par l’IA, investissement, rapidité, expansion, avantage).</p>` : ''}
       ${r.top3.map(getOpp).map((o, i) => oppCard(o, i + 1)).join('')}
       <button class="btn sec" data-pdf="${esc(r.id)}">Exporter ce rapport en PDF</button>
+      ${(() => { const dh = window.DealsUI.resume(), d0 = dh.rapport && dh.rapport.deals[0];
+        return `<div class="section-title">Deal Hunter</div><a class="card" href="#/deals" style="display:block;text-decoration:none;color:inherit">
+          <div class="small">${dh.rapport ? `${esc(dh.rapport.titre)} · ${dh.rapport.deals.length} affaire(s) retenue(s)` : 'Premier passage lundi, mardi ou vendredi matin.'}</div>
+          ${d0 ? `<div style="margin-top:4px"><b>${esc(d0.titre)}</b> · ${d0.evaluation.score}/100 · marge prudente ${Fin.fcfa(d0.evaluation.marge)}</div>` : ''}
+          <div class="small muted" style="margin-top:4px">Disponible pour une affaire : ${Fin.fcfa(Math.max(0, dh.capital.disponible))} · stock ${dh.capital.enStock}/${window.DealCalc.nettoyerParams(Store.deals().params).maxStock}</div></a>`; })()}
       <div class="section-title">Mon portefeuille de projets</div>
       <a class="card" href="#/projets" style="display:block;text-decoration:none;color:inherit">${projets.length ? `<div class="pipeline">${Store.STATUTS.map((s) => { const n = projets.filter((p) => p.statut === s).length; return `<div class="${n ? 'on' : ''}"><b>${n}</b><span>${esc(s)}</span></div>`; }).join('')}</div>` : '<span class="muted small">Aucun projet. Ajoutez une opportunité à vos projets pour la suivre.</span>'}</a>
       ${isStandalone() ? '' : `<div class="card warn" style="margin-top:12px"><b>Installer sur l'iPhone</b><p class="small" style="margin:6px 0 0">Dans Safari : <b>Partager</b> › <b>Sur l'écran d'accueil</b> › <b>Ajouter</b>. Disponible une fois l'application en ligne (phase 2).</p></div>`}`;
@@ -533,8 +538,12 @@
       <div class="card"><h3>À propos</h3><p class="small" style="margin:0">Business Radar ${esc(CFG.version)} · Mode ${Store.isCloud() ? 'cloud privé (Firebase)' : 'local'}<br>Règle : aucune idée générée par l’IA n’est présentée comme vérifiée.</p></div>`;
   };
 
-  const TITLES = { accueil: 'Accueil', opportunites: 'Opportunités', opportunite: "Fiche de l'opportunité", marche: 'Analyse du marché', finance: 'Analyse financière', simulateur: 'Simulateur · business plan', risques: 'Matrice des risques', plan: 'Plan de lancement', projets: 'Mes projets', favoris: 'Mes favoris', historique: 'Historique des rapports', parametres: 'Paramètres', plus: 'Plus', tendances: 'Tendances', sources: 'Sources', notifications: 'Notifications' };
-  const TAB_OF = { opportunite: 'opportunites' };
+  /* ----- Deal Hunter (deals-ui.js) ----- */
+  screens.deals = (sub, id) => window.DealsUI.ecran(sub, id);
+  screens.deal = (id) => window.DealsUI.fiche(id);
+
+  const TITLES = { deals: 'Deal Hunter', deal: "Fiche de l'affaire", accueil: 'Accueil', opportunites: 'Opportunités', opportunite: "Fiche de l'opportunité", marche: 'Analyse du marché', finance: 'Analyse financière', simulateur: 'Simulateur · business plan', risques: 'Matrice des risques', plan: 'Plan de lancement', projets: 'Mes projets', favoris: 'Mes favoris', historique: 'Historique des rapports', parametres: 'Paramètres', plus: 'Plus', tendances: 'Tendances', sources: 'Sources', notifications: 'Notifications' };
+  const TAB_OF = { opportunite: 'opportunites', deal: 'deals' };
 
   /* ---------- Routeur ---------- */
   const needLogin = () => window.Cloud && !window.Cloud.error && !window.Cloud.user();
@@ -549,9 +558,9 @@
       view.innerHTML = '<div class="card warn">Une erreur est survenue. Elle a été enregistrée dans le journal (Paramètres).</div>';
     }
     document.getElementById('pageTitle').textContent = TITLES[name];
-    const main = ['accueil', 'opportunites', 'projets', 'plus'].includes(name) || (name === 'simulateur' && !parts[1]);
+    const main = ['accueil', 'opportunites', 'projets', 'plus', 'deals'].includes(name) || (name === 'simulateur' && !parts[1]);
     document.getElementById('btnBack').hidden = main;
-    const tab = TAB_OF[name] || (['accueil', 'opportunites', 'simulateur', 'projets'].includes(name) ? name : 'plus');
+    const tab = TAB_OF[name] || (['accueil', 'opportunites', 'simulateur', 'projets', 'deals'].includes(name) ? name : 'plus');
     document.querySelectorAll('.tabbar a').forEach((a) => a.classList.toggle('active', a.dataset.tab === tab));
     if (name === 'simulateur') renderSim();
     if (name === 'accueil' || name === 'historique') window.RapportPDF.charger().catch(() => {});   // prêt avant l'appui (iPhone)
@@ -578,6 +587,7 @@
   document.addEventListener('click', async (e) => {
     const t = e.target.closest('button, [data-fav]'); if (!t || t.closest('.modal')) return;
     const ds = t.dataset;
+    if (ds.deals) { await window.DealsUI.click(t); return; }
     if (ds.fav) { e.preventDefault(); const on = Store.toggleFav(ds.fav); t.classList.toggle('on', on); toast(on ? 'Ajouté aux favoris' : 'Retiré des favoris'); return; }
     if (t.id === 'btnGen') return genererRapport();
     if (t.id === 'btnBack') { if (history.length > 1) history.back(); else location.hash = '#/accueil'; return; }
@@ -642,6 +652,7 @@
       if (err) { box.className = 'err-msg'; box.textContent = err; btn.disabled = false; btn.textContent = 'Se connecter'; }
       return;
     }
+    if (window.DealsUI.submit(e.target)) return;
     const fd = Object.fromEntries(new FormData(e.target).entries());
     if (e.target.id === 'projForm') {
       try { fd.id = fd.pid; delete fd.pid; Store.saveProjet(fd); editing = null; toast('Projet enregistré'); route(); }
@@ -652,6 +663,8 @@
       toast('Profil enregistré');
     }
   });
+
+  window.DealsUI.init({ toast, ask, copy, route });
 
   window.addEventListener('error', (e) => Store.log('error', 'Erreur : ' + (e.message || 'inconnue')));
 

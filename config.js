@@ -8,7 +8,7 @@
    la sécurité vient des règles Firestore + de l'authentification.
    ===================================================================== */
 window.BR_CONFIG = {
-  version: '3.2.0 – Radar international',
+  version: '3.3.0 – Deal Hunter',
   mode: 'cloud',            // connexion obligatoire + données privées dans Firestore
   timezone: 'Africa/Dakar',
   schedule: [               // Affichage ; les vrais horaires sont dans .github/workflows
@@ -31,5 +31,6 @@ window.BR_CONFIG = {
   quotaIA: 3,
   quotaHorsSenegal: 4,      // minimum d'opportunités dans d'autres pays d'Afrique de l'Ouest               // minimum d'opportunités IA (IA au cœur de l'offre) sur 10 par rapport
   siteUrl: 'https://thiamale01-cpu.github.io/business-radar/',
-  generateUrl: 'https://github.com/thiamale01-cpu/business-radar/actions/workflows/rapport.yml'
+  generateUrl: 'https://github.com/thiamale01-cpu/business-radar/actions/workflows/rapport.yml',
+  dealsUrl: 'https://github.com/thiamale01-cpu/business-radar/actions/workflows/deals.yml'
 };

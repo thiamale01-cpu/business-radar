@@ -8,14 +8,35 @@ export const total = (o) => Object.values(o.scores || {}).reduce((a, b) => a + (
 const STATUT = { verifiee: 'vérifiée sur le terrain', partielle: 'partiellement vérifiée' };
 const statut = (o) => STATUT[o.verification] || 'idée IA non vérifiée';
 
+export const estDeals = (r) => !!r && r.type === 'deals';
 export function estAnnoncable(r, now = new Date()) {
-  if (!r || !r.id || r.demo || !Array.isArray(r.opportunites) || !r.opportunites.length) return false;
+  if (!r || !r.id || r.demo) return false;
+  if (estDeals(r) ? !Array.isArray(r.deals) : !Array.isArray(r.opportunites) || !r.opportunites.length) return false;
   const age = (now - new Date(r.date)) / 3600e3;
   return age >= 0 && age <= MAX_AGE_H;
 }
 
 /* Retourne les messages à envoyer pour un rapport, selon les réglages de l'app. */
+const fcfa = (n) => Math.round(Number(n) || 0).toLocaleString('fr-FR').replace(/\u202f|\u00a0/g, ' ') + ' FCFA';
+/* Deal Hunter : le rapport, puis une alerte par affaire prioritaire (note ≥ 80, sans blocage) */
+function messagesDeals(r, notif) {
+  const out = [], d = r.deals, lien = '#/deals/radar/' + encodeURIComponent(r.id);
+  if (notif.rapports) out.push({
+    cle: 'rapport', title: r.annonce ? 'Deal Hunter : analyse terminée' : 'Deal Hunter',
+    body: d.length ? `${d.length} affaire${d.length > 1 ? 's' : ''} retenue${d.length > 1 ? 's' : ''}. En tête : ${couper(d[0].titre, 70)} (${d[0].evaluation.score}/100, marge prudente ${fcfa(d[0].evaluation.marge)}).`
+      : `Aucune affaire sérieuse aujourd'hui (${r.analysees || 0} annonce(s) analysée(s)).`,
+    url: lien
+  });
+  if (notif.exceptionnelles) d.filter((x) => x.evaluation.niveau === 'prioritaire').slice(0, MAX_EXCEPTIONNELLES).forEach((x) => out.push({
+    cle: 'prio-' + x.id, title: 'Affaire prioritaire',
+    body: `${couper(x.titre, 80)} : ${fcfa(x.evaluation.cible)} visé, marge prudente ${fcfa(x.evaluation.marge)}. À inspecter avant tout achat.`,
+    url: '#/deal/' + encodeURIComponent(x.id)
+  }));
+  return out.map((m) => ({ ...m, tag: r.id + '-' + m.cle }));
+}
+
 export function messagesPour(r, settings = {}) {
+  if (estDeals(r)) return messagesDeals(r, Object.assign({ rapports: true, exceptionnelles: true }, settings.notif));
   const notif = Object.assign({ rapports: true, exceptionnelles: true, tendances: true }, settings.notif);
   const masques = settings.domainesMasques || [];
   const seuil = settings.seuilExceptionnel || 85;

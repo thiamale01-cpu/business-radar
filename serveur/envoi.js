@@ -30,20 +30,23 @@ export async function traiter({ db, envoyer, mode, now = new Date(), log = conso
       continue;
     }
 
-    const snap = await u.ref.collection('reports').orderBy('date', 'desc').limit(1).get();
-    const r = snap.empty ? null : snap.docs[0].data();
-    if (!estAnnoncable(r, now)) { log('Aucun nouveau rapport à annoncer.'); continue; }
+    /* Plusieurs rapports peuvent sortir le même jour (rapport, Deal Hunter) : chacun est annoncé une fois */
+    const recents = (await u.ref.collection('reports').orderBy('date', 'desc').limit(6).get()).docs.filter((d) => estAnnoncable(d.data(), now));
+    if (!recents.length) { log('Aucun nouveau rapport à annoncer.'); continue; }
 
-    const suivi = u.ref.collection('envois').doc(snap.docs[0].id);
-    const s = await suivi.get();
-    const faits = new Set(s.exists ? s.data().faits || [] : []);
-    for (const m of messagesPour(r, u.data().settings)) {
-      for (const a of appareils) {
-        const k = a.id + ':' + m.cle;
-        if (a.mort || faits.has(k)) continue;
-        if (await pousser(a, m)) {
-          faits.add(k);
-          await suivi.set({ faits: [...faits], maj: now.toISOString() }, { merge: true });  // aussitôt, pour éviter les doublons
+    for (const doc of recents.reverse()) {
+      const r = doc.data();
+      const suivi = u.ref.collection('envois').doc(doc.id);
+      const s = await suivi.get();
+      const faits = new Set(s.exists ? s.data().faits || [] : []);
+      for (const m of messagesPour(r, u.data().settings)) {
+        for (const a of appareils) {
+          const k = a.id + ':' + m.cle;
+          if (a.mort || faits.has(k)) continue;
+          if (await pousser(a, m)) {
+            faits.add(k);
+            await suivi.set({ faits: [...faits], maj: now.toISOString() }, { merge: true });  // aussitôt, pour éviter les doublons
+          }
         }
       }
     }
