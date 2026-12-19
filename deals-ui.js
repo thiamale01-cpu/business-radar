@@ -10,6 +10,7 @@ window.DealsUI = (function () {
   const DATA = window.BR_DATA;
   let ctx = {};                 // toast, ask, copy, route (fournis par app.js)
   let edition = null;           // bien en cours de saisie
+  let annonceDe = null;         // bien dont on prépare l'annonce de revente
 
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const enc = encodeURIComponent;
@@ -159,8 +160,60 @@ window.DealsUI = (function () {
       <label>Notes</label><textarea name="notes" maxlength="2000">${esc(b.notes || '')}</textarea>
       <div class="btns" style="margin-top:12px"><button class="btn" type="submit">Enregistrer</button><button class="btn sec" type="button" data-deals="annulerbien">Annuler</button></div></form></div>`;
   }
+  /* ---------- Annonce de revente (brouillon à copier sur Expat-Dakar ou CoinAfrique) ---------- */
+  const PHOTOS = {
+    electromenager: 'Vue de face, intérieur, plaque signalétique (marque, modèle), appareil branché qui fonctionne',
+    informatique: 'Écran allumé, clavier, informations système (processeur, mémoire), état de la batterie, chargeur',
+    automobile: 'Avant, arrière, deux côtés, intérieur, compteur, moteur, pneus',
+    motos: 'Deux côtés, compteur, moteur, pneus',
+    'materiel-pro': 'Vue d’ensemble, plaque signalétique, appareil en marche',
+    mobilier: 'Vue d’ensemble, détails des finitions, dimensions',
+    autre: 'Vue d’ensemble, détails, éventuels défauts'
+  };
+  const r5 = (n) => Math.max(0, Math.round(n / 5000) * 5000);
+  function prixRevente(b) {
+    const cout = DC.coutBien(b);
+    const prudent = b.estimation && b.estimation.prudent || 0;
+    const a = DC.alerteStock(b, new Date()) || {};
+    let prix = b.prixMiseEnVente || r5((prudent || cout * 1.25) * 1.08);   // un peu au-dessus du prudent : marge de négociation
+    let note = prudent ? 'Prix affiché légèrement au-dessus de la revente prudente estimée, pour garder une marge de négociation.' : 'Pas d’estimation Deal Hunter : prix calculé sur votre coût + 25 % (hypothèse).';
+    if (a.niveau === 'baisse') { prix = r5(prix * 0.95); note = 'J+21 : baisse de 5 % conseillée pour accélérer la vente.'; }
+    if (a.niveau === 'sortie') { prix = r5(Math.max(cout, prudent * 0.9)); note = 'J+30 : prix de sortie, pour récupérer au moins votre mise.'; }
+    const plancher = Math.ceil(Math.max(cout + params().margeMin * (a.niveau === 'sortie' ? 0 : 1), a.niveau === 'sortie' ? cout : 0) / 5000) * 5000;
+    return { prix, plancher: Math.min(plancher, prix), note };
+  }
+  function texteAnnonce(b, prix) {
+    const x = b.dealId && getDeal(b.dealId), d = x ? x.d : {};
+    const ref = [d.marque, d.modele, d.annee].filter(Boolean).join(' ');
+    const titre = (b.titre + (ref && !b.titre.toLowerCase().includes(String(d.modele || '~').toLowerCase()) ? ' – ' + ref : '')).slice(0, 90);
+    const corps = [
+      `${b.titre}${ref ? ' (' + ref + ')' : ''} à vendre.`,
+      'État : [à compléter : bon état, fonctionne parfaitement, défauts éventuels].',
+      'Contrôlé avant la vente. Visible et testable à Dakar avant l’achat.',
+      `Prix : ${fcfa(prix)}, à discuter raisonnablement.`,
+      'Contact par appel ou WhatsApp. Paiement à la remise du bien, après essai.'
+    ].join('\n');
+    return { titre, corps };
+  }
+  function ecranAnnonce(b) {
+    const { prix, plancher, note } = prixRevente(b), t = texteAnnonce(b, prix);
+    return `${onglets('stock')}<div class="card"><h3>Annonce de revente</h3><p class="hint" style="margin:0 0 8px">Brouillon à copier, puis à publier vous-même avec vos photos.</p>
+      <label>Titre</label><div class="card" style="margin:4px 0 10px;white-space:pre-wrap">${esc(t.titre)}</div>
+      <label>Texte</label><div class="card" style="margin:4px 0 10px;white-space:pre-wrap">${esc(t.corps)}</div>
+      ${ligne('Prix à afficher', fcfa(prix), 'pos')}
+      ${ligne('Ne pas descendre sous (pour vous seul)', fcfa(plancher))}
+      <p class="hint">${esc(note)} Pensez à compléter la ligne « État » avant de publier.</p>
+      <p class="small"><b>Photos conseillées</b> : ${esc(PHOTOS[DC.categorie(b.categorie).id])}. Lumière du jour, fond dégagé.</p>
+      <div class="btns"><button class="btn green" data-deals="copierannonce" data-id="${esc(b.id)}">Copier titre et texte</button>
+        <button class="btn sec" data-deals="envente" data-id="${esc(b.id)}" data-prix="${prix}">Marquer « en vente » à ${fcfa(prix)}</button>
+        <button class="btn sec" data-deals="fermerannonce">Retour au stock</button></div>
+      <p class="hint">Où publier : <a href="https://www.expat-dakar.com" target="_blank" rel="noopener">Expat-Dakar ↗</a> · <a href="https://sn.coinafrique.com" target="_blank" rel="noopener">CoinAfrique ↗</a>. Ne communiquez jamais votre prix plancher.</p></div>`;
+  }
+
   function stockEcran() {
     if (edition) return `${onglets('stock')}${formBien(edition)}`;
+    const enCours = annonceDe && stock().find((b) => b.id === annonceDe && DC.actif(b));
+    if (enCours) return ecranAnnonce(enCours);
     const now = new Date(), p = params(), c = capital();
     const actifs = stock().filter(DC.actif), sortis = stock().filter((b) => !DC.actif(b));
     const bloc = (b) => {
@@ -170,7 +223,7 @@ window.DealsUI = (function () {
         ${a && a.niveau ? `<div style="margin-top:6px">${tag(a.texte, a.niveau === 'reevaluer' ? 'b' : 'o')}</div>` : ''}
         <div class="small" style="margin-top:6px">Coût total ${fcfa(cout)} (achat ${fcfa(b.prixAchat)} + dépenses ${fcfa(DC.totalFrais(b))})${b.prixMiseEnVente ? ' · en vente à ' + fcfa(b.prixMiseEnVente) : ''}</div>
         ${!DC.actif(b) ? `<div class="small">Résultat réel <b class="${res >= 0 ? 'pos' : 'neg'}">${fcfa(res)}</b>${b.estimation && b.estimation.marge ? ' · estimé ' + fcfa(b.estimation.marge) + ' (écart ' + fcfa(res - b.estimation.marge) + ')' : ''}</div>` : ''}
-        <div class="row wrap" style="margin-top:10px"><button class="btn sec sm" data-deals="modifbien" data-id="${esc(b.id)}">Modifier</button><button class="btn sec sm" data-deals="supprbien" data-id="${esc(b.id)}">Supprimer</button></div></div>`;
+        <div class="row wrap" style="margin-top:10px">${DC.actif(b) ? `<button class="btn green sm" data-deals="annoncer" data-id="${esc(b.id)}">Préparer l’annonce</button>` : ''}<button class="btn sec sm" data-deals="modifbien" data-id="${esc(b.id)}">Modifier</button><button class="btn sec sm" data-deals="supprbien" data-id="${esc(b.id)}">Supprimer</button></div></div>`;
     };
     const vendus = sortis.filter((b) => b.statut === 'vendu');
     const sous30 = vendus.filter((b) => DC.joursDetention(b) <= p.delaiMax).length;
@@ -229,6 +282,13 @@ window.DealsUI = (function () {
       location.hash = '#/deals/stock'; ctx.route();
     }
     else if (a === 'nouveaubien') { edition = { statut: 'en-stock', categorie: 'electromenager' }; ctx.route(); }
+    else if (a === 'annoncer') { annonceDe = id; ctx.route(); window.scrollTo(0, 0); }
+    else if (a === 'fermerannonce') { annonceDe = null; ctx.route(); }
+    else if (a === 'copierannonce') { const b = stock().find((x) => x.id === id); if (b) { const t = texteAnnonce(b, prixRevente(b).prix); ctx.copy(t.titre + '\n\n' + t.corps, 'Annonce copiée : collez-la sur Expat-Dakar ou CoinAfrique'); } }
+    else if (a === 'envente') {
+      const b = stock().find((x) => x.id === id); if (!b) return true;
+      try { Store.saveBien(Object.assign({}, b, { statut: 'en-vente', prixMiseEnVente: Number(t.dataset.prix) })); annonceDe = null; ctx.toast('Bien marqué en vente'); ctx.route(); } catch (err) { ctx.toast(err.message, true); }
+    }
     else if (a === 'modifbien') { edition = JSON.parse(JSON.stringify(stock().find((b) => b.id === id) || null)); ctx.route(); }
     else if (a === 'annulerbien') { edition = null; ctx.route(); }
     else if (a === 'supprbien') { if (await ctx.ask('Supprimer ce bien et ses dépenses ? Le capital sera recalculé.', 'Supprimer')) { Store.deleteBien(id); ctx.toast('Bien supprimé'); ctx.route(); } }
@@ -261,7 +321,7 @@ window.DealsUI = (function () {
   return {
     init(c) { ctx = c; },
     ecran(sub, id) {
-      if (sub !== 'stock') edition = null;
+      if (sub !== 'stock') { edition = null; annonceDe = null; }
       if (sub === 'stock') return stockEcran();
       if (sub === 'historique') return historique();
       if (sub === 'parametres') return parametresEcran();
