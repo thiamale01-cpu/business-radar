@@ -142,7 +142,7 @@ export async function produireDeals({ client, params, stock = [], dejaVues = [],
   const messages = [{ role: 'user', content: RECHERCHE(jour, p, capital, dejaVues.slice(0, 30), annonce) }];
   const blocs = [];
   for (let tour = 0; ; tour++) {
-    const m = await appeler({ max_tokens: 24000, output_config: { effort: 'medium' }, messages, tools: [{ type: 'web_search_20250305', name: 'web_search', max_uses: Math.max(MAX_RECHERCHES - usage.recherches, 1), user_location: { type: 'approximate', country: 'SN', city: 'Dakar', timezone: 'Africa/Dakar' } }] });
+    const m = await appeler({ max_tokens: 24000, output_config: { effort: 'medium' }, messages, tools: [{ type: 'web_search_20250305', name: 'web_search', max_uses: Math.max(MAX_RECHERCHES - usage.recherches, 1), user_location: { type: 'approximate', city: 'Dakar', timezone: 'Africa/Dakar' } }] });
     blocs.push(...m.content);
     if (m.stop_reason !== 'pause_turn') break;
     if (tour >= 3) throw new Error('la recherche web ne se termine pas.');
